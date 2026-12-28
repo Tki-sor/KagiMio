@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="KagiMio.Desktop.Views.TrayMenuWindow"
+        Title="KagiMio Tray Menu"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        CanResize="False"
+        SizeToContent="WidthAndHeight">
+  <Border x:Name="RootCard"
+          Classes="menu-popup-card"
+          Width="198"
+          Margin="10"
+          Padding="6"
+          ClipToBounds="True">
+    <Panel>
+      <Border x:Name="LauncherTintLayer"
+              Background="{DynamicResource LauncherHudTintBrush}"
+              Opacity="0.92"
+              CornerRadius="10"
+              Margin="-6"
+              IsHitTestVisible="False"
+              IsVisible="False" />
+      <Border x:Name="GorgeousEdge"
+              Classes="mio-specular-edge"
+              Margin="-6,-6,-6,0"
+              IsVisible="False" />
+      <Border x:Name="LauncherEdge"
+              Classes="launcher-specular-edge"
+              Margin="-6,-6,-6,0"
+              IsVisible="False" />
+
+      <StackPanel Spacing="2">
+        <!-- Brand Header -->
+        <StackPanel Orientation="Horizontal" Spacing="7" Margin="9,5,9,6" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconKeyhole}"
+                    Width="13" Height="13"
+                    Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Text="KagiMio"
+                     Classes="menu-title"
+                     FontSize="12.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     VerticalAlignment="Center" />
+          <Path x:Name="SparkleGlyph"
+                Data="{StaticResource IconSparkle}"
+                Fill="{DynamicResource LauncherSparkleBrush}"
+                Width="8" Height="8" Stretch="Uniform"
+                VerticalAlignment="Center"
+                IsVisible="False" />
+        </StackPanel>
+
+        <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,0,6,3" />
+
+        <Button x:Name="OpenButton"
+                Classes="menu-row-btn"
+                Padding="10,7"
+                Click="OnOpenClicked">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <PathIcon Data="{StaticResource IconVault}" Width="14" Height="14" />
+            <TextBlock x:Name="OpenLabel" VerticalAlignment="Center" FontSize="12.5" />
+          </StackPanel>
+        </Button>
+
+        <Button x:Name="LockButton"
+                Classes="menu-row-btn"
+                Padding="10,7"
+                Click="OnLockClicked">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <PathIcon Data="{StaticResource IconLock}" Width="14" Height="14" />
+            <TextBlock x:Name="LockLabel" VerticalAlignment="Center" FontSize="12.5" />
+          </StackPanel>
+        </Button>
+
+        <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,3" />
+
+        <Button x:Name="ExitButton"
+                Classes="btn-danger-ghost"
+                HorizontalAlignment="Stretch"
+                Padding="10,7"
+                Click="OnExitClicked">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <PathIcon Data="{StaticResource IconSignOut}" Width="14" Height="14" />
+            <TextBlock x:Name="ExitLabel" VerticalAlignment="Center" FontSize="12.5" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Panel>
+  </Border>
+</Window>

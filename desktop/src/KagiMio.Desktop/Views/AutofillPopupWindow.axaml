@@ -1,0 +1,413 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:KagiMio.Desktop.ViewModels"
+        xmlns:models="using:KagiMio.Desktop.Models"
+        x:Class="KagiMio.Desktop.Views.AutofillPopupWindow"
+        x:DataType="vm:AutofillPopupViewModel"
+        Title="KagiMio"
+        Icon="avares://KagiMio.Desktop/Assets/kagimio.ico"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        CanResize="False"
+        Width="340"
+        SizeToContent="Height"
+        WindowStartupLocation="Manual"
+        TransparencyLevelHint="AcrylicBlur, Blur, None"
+        Background="Transparent">
+  <Window.Styles>
+    <!-- Pure Fluent flat single-layer popup card -->
+    <Style Selector="Border#RootCardBorder">
+      <Setter Property="Background" Value="{DynamicResource PopupBgBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="PathIcon.popup-logo">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="StackPanel.popup-candidate-text">
+      <Setter Property="Margin" Value="12,7,10,7" />
+    </Style>
+    <Style Selector="Grid.popup-suggested-row">
+      <Setter Property="Margin" Value="10,7,10,7" />
+    </Style>
+    <Style Selector="StackPanel.popup-empty-state">
+      <Setter Property="Margin" Value="8,10,8,8" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.popup-empty-state TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.popup-empty-state Button">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.popup-link-other">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,2,0,2" />
+    </Style>
+    <Style Selector="Border.popup-copy-bar">
+      <Setter Property="Margin" Value="2,2,2,0" />
+    </Style>
+    <Style Selector="Border.popup-footer">
+      <Setter Property="Padding" Value="8,6,8,3" />
+    </Style>
+
+    <!-- Starlight Mio single-layer crystal popup card (NO .gorgeous on transparent Window!) -->
+    <Style Selector="Border#RootCardBorder.gorgeous">
+      <Setter Property="Background" Value="{DynamicResource MioHoloGlowBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="6,7,6,6" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.gorgeous PathIcon.popup-logo">
+      <Setter Property="Foreground" Value="{DynamicResource MioGoldStrokeBrush}" />
+    </Style>
+
+    <!-- Launcher Astral Holographic Tactical HUD Popup (Single-layer, zero double-border, WS_EX_NOACTIVATE intact!) -->
+    <Style Selector="Border#RootCardBorder.launcher">
+      <Setter Property="Background" Value="{DynamicResource MioHoloGlowBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1.2" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="6,7,6,6" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.launcher PathIcon.popup-logo">
+      <Setter Property="Foreground" Value="{DynamicResource LauncherGoldStrokeBrush}" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.launcher Button.list-row-btn.active">
+      <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.launcher Button.list-row-btn.active /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    </Style>
+
+    <!-- Safe right padding when Mio sticker peeks at bottom-right so ZERO text is occluded -->
+    <Style Selector="Border#RootCardBorder.sticker-shown StackPanel.popup-candidate-text">
+      <Setter Property="Margin" Value="12,7,58,7" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown Grid.popup-suggested-row">
+      <Setter Property="Margin" Value="10,7,58,7" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown StackPanel.popup-empty-state">
+      <Setter Property="Margin" Value="10,10,66,8" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown StackPanel.popup-empty-state TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown StackPanel.popup-empty-state Button">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown Button.popup-link-other">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="8,2,60,2" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown Border.popup-copy-bar">
+      <Setter Property="Margin" Value="2,2,60,0" />
+    </Style>
+    <Style Selector="Border#RootCardBorder.sticker-shown Border.popup-footer">
+      <Setter Property="Padding" Value="8,6,60,3" />
+    </Style>
+
+    <!-- Gentle starlight twinkle when anime mode and micro-animations are enabled -->
+    <Style Selector="Border#RootCardBorder.gorgeous.mio-anim PathIcon.mio-twinkle, Border#RootCardBorder.launcher.mio-anim PathIcon.mio-twinkle">
+      <Style.Animations>
+        <Animation Duration="0:0:3.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.40" />
+          </KeyFrame>
+          <KeyFrame Cue="50%">
+            <Setter Property="Opacity" Value="0.96" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.40" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Border x:Name="RootCardBorder"
+          Classes.gorgeous="{Binding IsGorgeousMode}"
+          Classes.launcher="{Binding IsLauncherMode}"
+          Classes.mio-anim="{Binding EnableMicroAnimations}"
+          Classes.sticker-shown="{Binding ShowPopupSticker}"
+          ClipToBounds="True">
+    <Panel>
+      <!-- Subtle Holographic Arc Accent Image at Top (Launcher Mode Only, Hit-Test Transparent!) -->
+      <Image Source="avares://KagiMio.Desktop/Assets/mio_popup_accent.png"
+             Height="54"
+             HorizontalAlignment="Stretch"
+             VerticalAlignment="Top"
+             Margin="-6,-7,-6,0"
+             Stretch="UniformToFill"
+             Opacity="0.62"
+             RenderOptions.BitmapInterpolationMode="HighQuality"
+             IsHitTestVisible="False"
+             IsVisible="{Binding ShowLauncherDecorations}" />
+
+      <!-- Top 2px ice-blue -> champagne-gold -> ice-blue crystal accent bar -->
+      <Border Height="2"
+              Margin="10,-7,10,0"
+              CornerRadius="99"
+              VerticalAlignment="Top"
+              IsHitTestVisible="False"
+              IsVisible="{Binding ShowAnyDecorations}">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#0060B5FF" />
+            <GradientStop Offset="0.22" Color="#CC60B5FF" />
+            <GradientStop Offset="0.50" Color="#FFE8C56E" />
+            <GradientStop Offset="0.78" Color="#CC60B5FF" />
+            <GradientStop Offset="1" Color="#0060B5FF" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <Grid RowDefinitions="Auto,*">
+        <!-- Minimalist 32px Header: Key Logo + KagiMio (+ Sparkle in gorgeous) | 14px Green Verified Shield Check -->
+        <Border Grid.Row="0"
+                Height="32"
+                Padding="8,0"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,0,0,1"
+                PointerPressed="OnHeaderPointerPressed">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <PathIcon Classes="popup-logo"
+                        Data="{StaticResource IconKeyLogo}"
+                        Width="14" Height="14" />
+              <TextBlock Text="KagiMio" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                         IsVisible="{Binding IsLauncherMode, Converter={StaticResource BoolNotConverter}}" />
+              <TextBlock Text="{Binding Loc[popup.launcherHeader]}"
+                         Classes="mono" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="0.5"
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                         IsVisible="{Binding IsLauncherMode}" />
+              <PathIcon Classes="mio-twinkle"
+                        Data="{StaticResource IconSparkle}"
+                        Width="9" Height="9"
+                        Foreground="{DynamicResource MioStarSparkleBrush}"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        IsVisible="{Binding ShowAnyDecorations}" />
+              <TextBlock Text="·" FontSize="12"
+                         Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"
+                         IsVisible="{Binding HasTargetAppName}" />
+              <TextBlock Text="{Binding TargetAppName}" FontSize="12" FontWeight="Medium"
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" MaxWidth="168"
+                         IsVisible="{Binding HasTargetAppName}" />
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Width="18" Height="18"
+                    CornerRadius="4"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{Binding Loc[popup.verifiedTip]}"
+                    IsVisible="{Binding IsTargetVerified}">
+              <PathIcon Data="{StaticResource IconShieldCheck}"
+                        Width="14" Height="14"
+                        Foreground="{DynamicResource OkDotBrush}" />
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Content Area (single-layer card; sticker sits cleanly below header at bottom-right) -->
+        <Panel Grid.Row="1">
+          <StackPanel Spacing="3" Margin="0,3,0,0">
+            <!-- Strict Two-Line Candidate List -->
+            <ItemsControl ItemsSource="{Binding Candidates}"
+                          IsVisible="{Binding HasCandidates}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AutofillCandidateModel">
+                  <Button Classes="list-row-btn"
+                          MinHeight="48"
+                          CornerRadius="6"
+                          Click="OnCandidateClicked"
+                          Tag="{Binding}">
+                    <Classes.active>
+                      <MultiBinding Converter="{StaticResource EqualsMultiConverter}">
+                        <Binding />
+                        <Binding Path="$parent[Window].((vm:AutofillPopupViewModel)DataContext).SelectedCandidate" />
+                      </MultiBinding>
+                    </Classes.active>
+                    <Grid>
+                      <Border Classes="accent-pill" Margin="2,8,0,8">
+                        <Border.IsVisible>
+                          <MultiBinding Converter="{StaticResource EqualsMultiConverter}">
+                            <Binding />
+                            <Binding Path="$parent[Window].((vm:AutofillPopupViewModel)DataContext).SelectedCandidate" />
+                          </MultiBinding>
+                        </Border.IsVisible>
+                      </Border>
+
+                      <StackPanel Classes="popup-candidate-text" Spacing="2">
+                        <TextBlock Text="{Binding DisplayName}"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Username}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Inline Quick-Bind Suggestions (Flat on Popup Surface, Zero Double Border) -->
+            <StackPanel Margin="2,4,2,2"
+                        Spacing="4"
+                        IsVisible="{Binding ShowSuggestionsState}">
+              <TextBlock Text="{Binding Loc[popup.suggestedTitle]}"
+                         Margin="8,2,8,2"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource TextTertiaryBrush}" />
+
+              <ItemsControl ItemsSource="{Binding SuggestedCandidates}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AutofillCandidateModel">
+                    <Button Classes="list-row-btn"
+                            MinHeight="48"
+                            CornerRadius="6"
+                            Click="OnSuggestedCandidateClicked"
+                            Tag="{Binding}">
+                      <Grid ColumnDefinitions="*,Auto" Classes="popup-suggested-row">
+                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding DisplayName}"
+                                     FontSize="13" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Username}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <PathIcon Grid.Column="1"
+                                  Data="{StaticResource IconPlus}"
+                                  Width="12" Height="12"
+                                  Margin="8,0,0,0"
+                                  Foreground="{DynamicResource AccentTextBrush}"
+                                  VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Button Classes="btn-link popup-link-other"
+                      FontSize="12"
+                      Command="{Binding LinkAccountCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                  <TextBlock Text="{Binding Loc[popup.linkOtherAccount]}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <!-- Flat Empty State (Zero Double Border!) When Neither Bound Nor Suggested Accounts Exist -->
+            <StackPanel Classes="popup-empty-state"
+                        Spacing="10"
+                        IsVisible="{Binding ShowNoAccountsEmptyState}">
+              <TextBlock Text="{Binding Loc[popup.emptyMessage]}"
+                         FontSize="12.5"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         TextWrapping="Wrap" />
+              <Button Classes="btn-primary"
+                      Classes.mio-btn-primary="{Binding IsGorgeousMode}"
+                      Height="30"
+                      Padding="12,0"
+                      FontSize="12"
+                      Command="{Binding LinkAccountCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                  <TextBlock Text="{Binding Loc[popup.linkAccountBtn]}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <!-- Compact Inline Protected-Copy Assist Bar -->
+            <Border Classes="popup-copy-bar"
+                    Background="{DynamicResource CardSubtleBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="7"
+                    Padding="8,7"
+                    IsVisible="{Binding ShowCopyAssistBar}">
+              <StackPanel Spacing="6">
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="btn-secondary"
+                          Height="28" Padding="9,0" FontSize="11.5"
+                          Margin="0,0,6,0"
+                          Content="{Binding Loc[popup.copyUser]}"
+                          Command="{Binding CopySelectedUsernameCommand}" />
+                  <Button Classes="btn-primary"
+                          Classes.mio-btn-primary="{Binding IsGorgeousMode}"
+                          Height="28" Padding="9,0" FontSize="11.5"
+                          Margin="0,0,6,0"
+                          Content="{Binding Loc[popup.copyPass]}"
+                          Command="{Binding CopySelectedPasswordCommand}" />
+                  <Button Classes="btn-secondary"
+                          Height="28" Padding="9,0" FontSize="11.5"
+                          Content="{Binding Loc[popup.copyTotp]}"
+                          Command="{Binding CopySelectedTotpCommand}"
+                          IsVisible="{Binding SelectedCandidate.HasTotp}" />
+                </WrapPanel>
+
+                <TextBlock Text="{Binding CopyFeedbackText}"
+                           FontSize="11"
+                           Foreground="{DynamicResource OkBrush}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding CopyFeedbackText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Subtle Keyboard Shortcut Hint Footer -->
+            <Border Classes="popup-footer"
+                    BorderBrush="{DynamicResource DividerBrush}"
+                    BorderThickness="0,1,0,0"
+                    Margin="0,2,0,0"
+                    IsVisible="{Binding HasCandidates}">
+              <TextBlock Text="{Binding FooterHintText}"
+                         HorizontalAlignment="Center"
+                         FontSize="11"
+                         Foreground="{DynamicResource TextTertiaryBrush}" />
+            </Border>
+          </StackPanel>
+
+          <!-- Peeking Chibi Mio Sticker (Starlight Mio + ShowMascot, non-interactive overlay) -->
+          <Image Source="avares://KagiMio.Desktop/Assets/mio_sticker_popup.png"
+                 Width="64"
+                 Height="64"
+                 HorizontalAlignment="Right"
+                 VerticalAlignment="Bottom"
+                 Margin="0,0,2,-4"
+                 Opacity="0.92"
+                 Stretch="Uniform"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 IsHitTestVisible="False"
+                 IsVisible="{Binding ShowPopupSticker}" />
+        </Panel>
+      </Grid>
+    </Panel>
+  </Border>
+</Window>

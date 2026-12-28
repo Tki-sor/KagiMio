@@ -1,0 +1,677 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- Light: 白昼冰晶星殿 · Daylight Crystal Sanctuary -->
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="LauncherWindowBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#E6F2FF" />
+            <GradientStop Offset="0.5" Color="#EEF6FF" />
+            <GradientStop Offset="1" Color="#E9E3FF" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="LauncherHudTintBrush" Color="#F4F9FF" />
+          <SolidColorBrush x:Key="LauncherHudCardTintBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LauncherHudRailTintBrush" Color="#EFF6FF" />
+          <SolidColorBrush x:Key="LauncherInputBgBrush" Color="#CCFFFFFF" />
+          <SolidColorBrush x:Key="LauncherTitleCapsuleBgBrush" Color="#A6FFFFFF" />
+          <SolidColorBrush x:Key="LauncherHoverBgBrush" Color="#243478F6" />
+          <SolidColorBrush x:Key="LauncherActiveBgBrush" Color="#333478F6" />
+
+          <LinearGradientBrush x:Key="LauncherGlassBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#EEFFFFFF" />
+            <GradientStop Offset="0.48" Color="#997FB5F7" />
+            <GradientStop Offset="1" Color="#B0E0B75B" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherHoloBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#E64EA5FF" />
+            <GradientStop Offset="0.52" Color="#CC8B9FFF" />
+            <GradientStop Offset="1" Color="#E6E0B454" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherSpecularEdgeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#00FFFFFF" />
+            <GradientStop Offset="0.26" Color="#FFFFFFFF" />
+            <GradientStop Offset="0.68" Color="#CCFFEBA8" />
+            <GradientStop Offset="1" Color="#00FFFFFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2864E8" />
+            <GradientStop Offset="0.55" Color="#48A6FF" />
+            <GradientStop Offset="1" Color="#7594FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3574FA" />
+            <GradientStop Offset="0.55" Color="#5EB4FF" />
+            <GradientStop Offset="1" Color="#8BA6FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnPressedBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#1E52C9" />
+            <GradientStop Offset="0.55" Color="#358FE6" />
+            <GradientStop Offset="1" Color="#5E7BE6" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherRailPillBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#2864E8" />
+            <GradientStop Offset="0.55" Color="#55B5FF" />
+            <GradientStop Offset="1" Color="#DFB75A" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherScrimLeftBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#88ECF4FF" />
+            <GradientStop Offset="0.55" Color="#38ECF4FF" />
+            <GradientStop Offset="1" Color="#00ECF4FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherScrimRightBrush" StartPoint="100%,50%" EndPoint="0%,50%">
+            <GradientStop Offset="0" Color="#88ECF4FF" />
+            <GradientStop Offset="0.55" Color="#30ECF4FF" />
+            <GradientStop Offset="1" Color="#00ECF4FF" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="LauncherGoldStrokeBrush" Color="#C9973E" />
+          <SolidColorBrush x:Key="LauncherCyanGlowBrush" Color="#48A6FF" />
+          <SolidColorBrush x:Key="LauncherSparkleBrush" Color="#D4A23F" />
+          <SolidColorBrush x:Key="LauncherOrbitRingBrush" Color="#5248A6FF" />
+          <SolidColorBrush x:Key="LauncherOrbitGoldBrush" Color="#66C9973E" />
+          <SolidColorBrush x:Key="LauncherDividerBrush" Color="#3326457A" />
+          <SolidColorBrush x:Key="LauncherTextPrimaryBrush" Color="#131E3A" />
+          <SolidColorBrush x:Key="LauncherTextSecondaryBrush" Color="#314266" />
+          <SolidColorBrush x:Key="LauncherTextTertiaryBrush" Color="#4E6288" />
+          <SolidColorBrush x:Key="LauncherBadgeBgBrush" Color="#B0FFFFFF" />
+          <SolidColorBrush x:Key="LauncherEditorBgBrush" Color="#E6F4F9FF" />
+          <SolidColorBrush x:Key="LauncherToastBgBrush" Color="#EBF4FAFF" />
+          <LinearGradientBrush x:Key="LauncherToastSparkleBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3478F6" />
+            <GradientStop Offset="0.52" Color="#48A6FF" />
+            <GradientStop Offset="1" Color="#D4A23F" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="LauncherScrollThumbBrush" Color="#993478F6" />
+          <SolidColorBrush x:Key="LauncherScrollThumbHoverBrush" Color="#DE2864E8" />
+          <SolidColorBrush x:Key="LauncherScrollThumbPressedBrush" Color="#FF1E52C9" />
+
+          <BoxShadows x:Key="LauncherHudShadow">0 6 14 0 #1A224B96, 0 1 3 0 #12131E3A</BoxShadows>
+          <BoxShadows x:Key="LauncherFloatingShadow">0 10 20 0 #24224B96, 0 2 6 0 #16131E3A</BoxShadows>
+          <BoxShadows x:Key="LauncherBtnGlowShadow">0 4 12 0 #3D3478F6, 0 0 0 1 #66FFF0B8</BoxShadows>
+          <BoxShadows x:Key="LauncherInputFocusShadow">0 0 0 2 #3848A6FF, 0 0 8 0 #40E0B75B</BoxShadows>
+          <BoxShadows x:Key="LauncherPopupShadow">0 10 22 0 #29224B96, 0 0 10 0 #2E48A6FF</BoxShadows>
+          <x:Double x:Key="LauncherOrbitOpacity">0.62</x:Double>
+        </ResourceDictionary>
+
+        <!-- Dark: 午夜星穹 · Midnight Starlight Launcher (Default Flagship Benchmark) -->
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="LauncherWindowBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#060B18" />
+            <GradientStop Offset="0.52" Color="#0D1730" />
+            <GradientStop Offset="1" Color="#181F42" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="LauncherHudTintBrush" Color="#0D162B" />
+          <SolidColorBrush x:Key="LauncherHudCardTintBrush" Color="#111D38" />
+          <SolidColorBrush x:Key="LauncherHudRailTintBrush" Color="#0B1326" />
+          <SolidColorBrush x:Key="LauncherInputBgBrush" Color="#B00A1326" />
+          <SolidColorBrush x:Key="LauncherTitleCapsuleBgBrush" Color="#880B1428" />
+          <SolidColorBrush x:Key="LauncherHoverBgBrush" Color="#2660B5FF" />
+          <SolidColorBrush x:Key="LauncherActiveBgBrush" Color="#3B4F9AFF" />
+
+          <LinearGradientBrush x:Key="LauncherGlassBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#8583C5FF" />
+            <GradientStop Offset="0.48" Color="#406187C8" />
+            <GradientStop Offset="1" Color="#78E8C56E" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherHoloBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#D966BFFF" />
+            <GradientStop Offset="0.52" Color="#B89DB2FF" />
+            <GradientStop Offset="1" Color="#E0F0D07A" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherSpecularEdgeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#00FFFFFF" />
+            <GradientStop Offset="0.28" Color="#99A8DAFF" />
+            <GradientStop Offset="0.68" Color="#99F5D88A" />
+            <GradientStop Offset="1" Color="#00FFFFFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2F6DF2" />
+            <GradientStop Offset="0.52" Color="#4FAEFF" />
+            <GradientStop Offset="1" Color="#8E9BFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#4280FF" />
+            <GradientStop Offset="0.52" Color="#69BEFF" />
+            <GradientStop Offset="1" Color="#A6B2FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherPrimaryBtnPressedBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2557CC" />
+            <GradientStop Offset="0.52" Color="#3C94E6" />
+            <GradientStop Offset="1" Color="#7684E6" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherRailPillBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#66BFFF" />
+            <GradientStop Offset="0.55" Color="#A5B4FC" />
+            <GradientStop Offset="1" Color="#F0D07A" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherScrimLeftBrush" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Offset="0" Color="#9C050B18" />
+            <GradientStop Offset="0.58" Color="#45050B18" />
+            <GradientStop Offset="1" Color="#00050B18" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="LauncherScrimRightBrush" StartPoint="100%,50%" EndPoint="0%,50%">
+            <GradientStop Offset="0" Color="#8A050B18" />
+            <GradientStop Offset="0.55" Color="#2E050B18" />
+            <GradientStop Offset="1" Color="#00050B18" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="LauncherGoldStrokeBrush" Color="#E8C56E" />
+          <SolidColorBrush x:Key="LauncherCyanGlowBrush" Color="#66BFFF" />
+          <SolidColorBrush x:Key="LauncherSparkleBrush" Color="#F5DA8A" />
+          <SolidColorBrush x:Key="LauncherOrbitRingBrush" Color="#4766BFFF" />
+          <SolidColorBrush x:Key="LauncherOrbitGoldBrush" Color="#59E8C56E" />
+          <SolidColorBrush x:Key="LauncherDividerBrush" Color="#2E9BC4FF" />
+          <SolidColorBrush x:Key="LauncherTextPrimaryBrush" Color="#F2F6FF" />
+          <SolidColorBrush x:Key="LauncherTextSecondaryBrush" Color="#CBD8F0" />
+          <SolidColorBrush x:Key="LauncherTextTertiaryBrush" Color="#A3B6D8" />
+          <SolidColorBrush x:Key="LauncherBadgeBgBrush" Color="#800D1730" />
+          <SolidColorBrush x:Key="LauncherEditorBgBrush" Color="#E80D162B" />
+          <SolidColorBrush x:Key="LauncherToastBgBrush" Color="#E6111D38" />
+          <LinearGradientBrush x:Key="LauncherToastSparkleBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#66BFFF" />
+            <GradientStop Offset="0.52" Color="#A5B4FC" />
+            <GradientStop Offset="1" Color="#F5DA8A" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="LauncherScrollThumbBrush" Color="#9966BFFF" />
+          <SolidColorBrush x:Key="LauncherScrollThumbHoverBrush" Color="#E093C5FD" />
+          <SolidColorBrush x:Key="LauncherScrollThumbPressedBrush" Color="#FFF0D07A" />
+
+          <BoxShadows x:Key="LauncherHudShadow">0 6 16 0 #66020510, 0 0 1 0 #4D66BFFF</BoxShadows>
+          <BoxShadows x:Key="LauncherFloatingShadow">0 10 22 0 #8A020510, 0 0 10 0 #2B4F9AFF</BoxShadows>
+          <BoxShadows x:Key="LauncherBtnGlowShadow">0 4 14 0 #4D4FAEFF, 0 0 0 1 #73F5D88A</BoxShadows>
+          <BoxShadows x:Key="LauncherInputFocusShadow">0 0 0 2 #4766BFFF, 0 0 8 0 #40E8C56E</BoxShadows>
+          <BoxShadows x:Key="LauncherPopupShadow">0 10 22 0 #A6020510, 0 0 10 0 #3366BFFF</BoxShadows>
+          <x:Double x:Key="LauncherOrbitOpacity">0.56</x:Double>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Scoped exclusively under .launcher so Fluent and StarlightMio stay 100% untouched -->
+  <Style Selector="Window.launcher">
+    <Setter Property="Background" Value="{DynamicResource LauncherWindowBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Transparent Borderless Window Chrome -->
+  <Style Selector=".launcher Border.launcher-titlebar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector=".launcher Border.launcher-title-capsule">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="99" />
+  </Style>
+
+  <Style Selector=".launcher Button.win-ctrl">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextSecondaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.win-ctrl:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Floating HUD Glass Rail -->
+  <Style Selector=".launcher Border.launcher-rail-shell">
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherHudShadow}" />
+  </Style>
+
+  <!-- Floating HUD Glass Panel Shell (outer frame stays crisp; inner tint Border drives dynamic opacity!) -->
+  <Style Selector=".launcher Border.launcher-hud-shell">
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherHudShadow}" />
+  </Style>
+
+  <Style Selector=".launcher Border.launcher-holo-shell">
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1.25" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherFloatingShadow}" />
+  </Style>
+
+  <!-- Specular 1px Top Refraction Edge -->
+  <Style Selector=".launcher Border.launcher-specular-edge">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource LauncherSpecularEdgeBrush}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Luminous Ice-Blue -> Champagne-Gold Rail Indicator -->
+  <Style Selector=".launcher Border.launcher-rail-pill">
+    <Setter Property="Width" Value="3.5" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Background" Value="{DynamicResource LauncherRailPillBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Override chrome panel defaults to completely transparent in Launcher mode -->
+  <Style Selector=".launcher Border.mio-chrome-titlebar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector=".launcher Border.mio-chrome-rail">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector=".launcher Border.mio-chrome-sidebar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector=".launcher Border.mio-chrome-content">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector=".launcher ScrollViewer.mio-chrome-content">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector=".launcher Grid.mio-chrome-content">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector=".launcher Border.launcher-scroll-clip">
+    <Setter Property="Margin" Value="6,6,12,10" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector=".launcher Border.generator-scroll-host">
+    <Setter Property="MaxWidth" Value="668" />
+    <Setter Property="Margin" Value="16,8,16,14" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+
+  <!-- Translucent Inner Cards inside Launcher HUD -->
+  <Style Selector=".launcher Border.f-card">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector=".launcher Border.mio-holo-card">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1.25" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherHudShadow}" />
+  </Style>
+  <Style Selector=".launcher Border.mio-card-head">
+    <Setter Property="Background" Value="{DynamicResource LauncherBadgeBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherDividerBrush}" />
+  </Style>
+  <Style Selector=".launcher Expander.f-expander">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+
+  <!-- Floating In-Window Menus (Account Menu, More Actions) -->
+  <Style Selector=".launcher Border.menu-popup-card">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherPopupShadow}" />
+  </Style>
+  <Style Selector=".launcher Button.menu-row-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.menu-row-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.menu-popup-card TextBlock.menu-title">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.menu-popup-card TextBlock.menu-sub">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextSecondaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.menu-popup-card Border.menu-divider">
+    <Setter Property="Background" Value="{DynamicResource LauncherDividerBrush}" />
+  </Style>
+
+  <!-- Launcher Astral Crystal Capsule Toast Banner -->
+  <Style Selector=".launcher Border.toast-banner">
+    <Setter Property="Background" Value="{DynamicResource LauncherToastBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherPopupShadow}" />
+  </Style>
+  <Style Selector=".launcher Border.toast-banner Ellipse.toast-dot">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".launcher Border.toast-banner Path.toast-sparkle">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Fill" Value="{DynamicResource LauncherToastSparkleBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.toast-banner TextBlock.toast-text">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Launcher Astral Drawers, Modals & ScrollBar Skin -->
+  <Style Selector=".launcher Border.mio-editor-drawer">
+    <Setter Property="Background" Value="{DynamicResource LauncherEditorBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherFloatingShadow}" />
+  </Style>
+  <Style Selector=".launcher Border.mio-modal-card">
+    <Setter Property="Background" Value="{DynamicResource LauncherEditorBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherPopupShadow}" />
+  </Style>
+  <Style Selector=".launcher Border.mio-modal-footer">
+    <Setter Property="Background" Value="{DynamicResource LauncherBadgeBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherDividerBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector=".launcher ScrollBar:vertical /template/ Thumb.mio-scroll-thumb">
+    <Setter Property="Background" Value="{DynamicResource LauncherScrollThumbBrush}" />
+    <Setter Property="Opacity" Value="0.78" />
+  </Style>
+  <Style Selector=".launcher ScrollBar:vertical:pointerover /template/ Thumb.mio-scroll-thumb">
+    <Setter Property="Background" Value="{DynamicResource LauncherScrollThumbHoverBrush}" />
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Opacity" Value="0.96" />
+  </Style>
+  <Style Selector=".launcher ScrollBar:vertical /template/ Thumb.mio-scroll-thumb:pressed">
+    <Setter Property="Background" Value="{DynamicResource LauncherScrollThumbPressedBrush}" />
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Opacity" Value="1.0" />
+  </Style>
+  <Style Selector=".launcher ScrollBar:horizontal /template/ Thumb.mio-scroll-thumb-h">
+    <Setter Property="Background" Value="{DynamicResource LauncherScrollThumbBrush}" />
+    <Setter Property="Opacity" Value="0.78" />
+  </Style>
+  <Style Selector=".launcher ScrollBar:horizontal:pointerover /template/ Thumb.mio-scroll-thumb-h">
+    <Setter Property="Background" Value="{DynamicResource LauncherScrollThumbHoverBrush}" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Opacity" Value="0.96" />
+  </Style>
+
+  <!-- Launcher HUD Navigation & List Hover/Active States -->
+  <Style Selector=".launcher Button.rail-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextSecondaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.rail-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.rail-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherCyanGlowBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.rail-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherCyanGlowBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.nav-row-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextSecondaryBrush}" />
+  </Style>
+  <Style Selector=".launcher TextBlock.nav-count">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextTertiaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.nav-row-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.nav-row-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.nav-row-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher TextBlock.tree-section-label">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextTertiaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-section-toggle">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextTertiaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-section-toggle:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-section-all-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextTertiaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-section-all-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-section-all-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.tree-row-host:pointerover">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.tree-row-host.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.tree-row-select-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextSecondaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.tree-row-host.active Button.tree-row-select-btn">
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Border.perm-notice-box">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.modal-tab-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.modal-tab-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.list-row-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.list-row-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.list-row-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+  </Style>
+  <Style Selector=".launcher ListBox.vault-virtual-list ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+  </Style>
+  <Style Selector=".launcher ListBox.vault-virtual-list ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+  </Style>
+  <Style Selector=".launcher ListBox.vault-virtual-list ListBoxItem:selected:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+  </Style>
+
+  <!-- Glowing Translucent Launcher Input -->
+  <Style Selector=".launcher TextBox.f-input">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="11,7" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Background" Value="{DynamicResource LauncherInputBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".launcher TextBox.f-input:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource LauncherInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+  </Style>
+  <Style Selector=".launcher TextBox.f-input:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource LauncherInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BoxShadow" Value="{DynamicResource LauncherInputFocusShadow}" />
+  </Style>
+
+  <!-- Flagship HoYoPlay-Style Primary Action Button -->
+  <Style Selector=".launcher Button.btn-primary">
+    <Setter Property="Height" Value="38" />
+    <Setter Property="Padding" Value="18,0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="{DynamicResource LauncherPrimaryBtnBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#88FFF1B8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherPrimaryBtnBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#88FFF1B8" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherPrimaryBtnHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#CCFFF1B8" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherPrimaryBtnPressedBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#66FFFFFF" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary:pointerover PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector=".launcher Button.btn-primary:pressed PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- Translucent Secondary Button -->
+  <Style Selector=".launcher Button.btn-secondary">
+    <Setter Property="Background" Value="{DynamicResource LauncherTitleCapsuleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+  </Style>
+  <Style Selector=".launcher Button.btn-secondary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherHoverBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+  </Style>
+
+  <!-- Translucent Segmented Control -->
+  <Style Selector=".launcher Border.seg-bar">
+    <Setter Property="Background" Value="{DynamicResource LauncherInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+  </Style>
+  <Style Selector=".launcher Button.seg-btn.active">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+  <Style Selector=".launcher Button.seg-btn.active /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LauncherActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LauncherTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Translucent ComboBox -->
+  <Style Selector=".launcher ComboBox.f-combo">
+    <Setter Property="Background" Value="{DynamicResource LauncherInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+    <Setter Property="CornerRadius" Value="9" />
+  </Style>
+
+  <!-- Sleek Launcher Button Shimmer Sweep (Light-weight TranslateTransform inside clipped primary button) -->
+  <Style Selector=".launcher Border.launcher-shimmer-bar">
+    <Setter Property="Width" Value="72" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="RenderTransform">
+      <TranslateTransform X="-160" />
+    </Setter>
+    <Setter Property="Background">
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+        <GradientStop Offset="0" Color="#00FFFFFF" />
+        <GradientStop Offset="0.5" Color="#55FFFFFF" />
+        <GradientStop Offset="1" Color="#00FFFFFF" />
+      </LinearGradientBrush>
+    </Setter>
+  </Style>
+  <Style Selector=".launcher.mio-anim Border.launcher-shimmer-bar">
+    <Style.Animations>
+      <Animation Duration="0:0:4.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="TranslateTransform.X" Value="-180" />
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="10%">
+          <Setter Property="Opacity" Value="0.82" />
+        </KeyFrame>
+        <KeyFrame Cue="42%">
+          <Setter Property="TranslateTransform.X" Value="420" />
+          <Setter Property="Opacity" Value="0.78" />
+        </KeyFrame>
+        <KeyFrame Cue="48%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="TranslateTransform.X" Value="420" />
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- Static Crisp Astrolabe Rings & Subtle Twinkle (avoid full-window 60fps software/Skia repaints!) -->
+  <Style Selector=".launcher Path.launcher-drift-a">
+    <Setter Property="Opacity" Value="0.72" />
+  </Style>
+  <Style Selector=".launcher Path.launcher-drift-b">
+    <Setter Property="Opacity" Value="0.58" />
+  </Style>
+  <Style Selector=".launcher Path.mio-twinkle, .launcher PathIcon.mio-twinkle">
+    <Setter Property="Opacity" Value="0.88" />
+  </Style>
+</Styles>

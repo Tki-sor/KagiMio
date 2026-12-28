@@ -1,0 +1,53 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:KagiMio.Desktop.Converters"
+             x:Class="KagiMio.Desktop.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://KagiMio.Desktop/Styles/ThemeResources.axaml" />
+        <ResourceInclude Source="avares://KagiMio.Desktop/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <conv:EnumEqualsConverter x:Key="EnumEqualsConverter" />
+      <conv:EnumNotEqualsConverter x:Key="EnumNotEqualsConverter" />
+      <conv:BoolNotConverter x:Key="BoolNotConverter" />
+      <conv:IntGreaterOrEqualConverter x:Key="IntGreaterOrEqualConverter" />
+      <conv:NullableBoolEqualsConverter x:Key="NullableBoolEqualsConverter" />
+      <conv:TotpFormatConverter x:Key="TotpFormatConverter" />
+      <conv:TotpSweepAngleConverter x:Key="TotpSweepAngleConverter" />
+      <conv:StrengthSegmentBrushConverter x:Key="StrengthSegmentBrushConverter" />
+      <conv:StrengthLabelBrushConverter x:Key="StrengthLabelBrushConverter" />
+      <conv:DateShortConverter x:Key="DateShortConverter" />
+      <conv:TimeShortConverter x:Key="TimeShortConverter" />
+      <conv:EqualsMultiConverter x:Key="EqualsMultiConverter" />
+      <conv:MatchModeLabelMultiConverter x:Key="MatchModeLabelMultiConverter" />
+      <conv:AutofillStrategyLabelMultiConverter x:Key="AutofillStrategyLabelMultiConverter" />
+      <conv:VaultCategoryLabelMultiConverter x:Key="VaultCategoryLabelMultiConverter" />
+      <conv:LocalizedItemNameMultiConverter x:Key="LocalizedItemNameMultiConverter" />
+      <conv:LocalizedItemNotesMultiConverter x:Key="LocalizedItemNotesMultiConverter" />
+      <conv:ServerTypeIndexConverter x:Key="ServerTypeIndexConverter" />
+      <conv:KdfAlgorithmIndexConverter x:Key="KdfAlgorithmIndexConverter" />
+      <conv:VaultItemCategoryIndexConverter x:Key="VaultItemCategoryIndexConverter" />
+      <conv:AutofillStrategyIndexConverter x:Key="AutofillStrategyIndexConverter" />
+      <conv:UriMatchModeIndexConverter x:Key="UriMatchModeIndexConverter" />
+      <conv:ProcessMatchModeIndexConverter x:Key="ProcessMatchModeIndexConverter" />
+      <conv:WindowTitleMatchModeIndexConverter x:Key="WindowTitleMatchModeIndexConverter" />
+      <conv:AppRuleTargetIndexConverter x:Key="AppRuleTargetIndexConverter" />
+      <conv:AppRuleMatchModeIndexConverter x:Key="AppRuleMatchModeIndexConverter" />
+      <conv:SeparatorIndexConverter x:Key="SeparatorIndexConverter" />
+      <conv:LanguageIndexConverter x:Key="LanguageIndexConverter" />
+      <conv:AutoLockMinutesIndexConverter x:Key="AutoLockMinutesIndexConverter" />
+      <conv:ClipboardClearIndexConverter x:Key="ClipboardClearIndexConverter" />
+      <conv:PasswordRevealTextMultiConverter x:Key="PasswordRevealTextMultiConverter" />
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://KagiMio.Desktop/Styles/Controls.axaml" />
+    <StyleInclude Source="avares://KagiMio.Desktop/Styles/KagiMioGorgeousTheme.axaml" />
+    <StyleInclude Source="avares://KagiMio.Desktop/Styles/KagiMioLauncherTheme.axaml" />
+  </Application.Styles>
+</Application>

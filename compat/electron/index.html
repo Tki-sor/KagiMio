@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Electron · 示例表单</title>
+  <style>
+    * {box-sizing: border-box}
+    body {margin: 0; padding: 28px 30px; color: #1f344e; background: #f7f9fd;
+          font: 14px/1.5 "Microsoft YaHei UI", "Segoe UI", sans-serif}
+    h1 {font-size: 24px; margin: 0 0 5px}
+    p {margin: 6px 0; font-size: 13px; color: #506881}
+    label {display: block; margin-top: 18px}
+    input {display: block; width: 100%; height: 41px; margin-top: 6px; padding: 0 11px;
+           border: 1px solid #bdcde1; border-radius: 7px; color: inherit; font: inherit}
+    input:focus {outline: 2px solid #3264c0; outline-offset: -2px}
+  </style>
+  <script src="form.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>示例表单</h1>
+    <p>请只使用虚构数据。此窗口不会提交表单。</p>
+    <label><span>搜索</span><input type="text" autocomplete="off" spellcheck="false"></label>
+    <label><span>用户名</span><input type="text" autocomplete="username" spellcheck="false"></label>
+    <label><span>密码</span><input type="password" autocomplete="current-password"></label>
+    <p>密码长度 0</p>
+  </main>
+</body>
+</html>

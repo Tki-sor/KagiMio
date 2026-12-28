@@ -1,0 +1,836 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:KagiMio.Desktop.ViewModels"
+        xmlns:ctrl="using:KagiMio.Desktop.Controls"
+        x:Class="KagiMio.Desktop.Views.AuthWindow"
+        x:DataType="vm:AuthViewModel"
+        Title="KagiMio"
+        Icon="avares://KagiMio.Desktop/Assets/kagimio.ico"
+        Width="420"
+        SizeToContent="Height"
+        MinHeight="270"
+        MaxHeight="620"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="38"
+        Background="{DynamicResource ContentBgBrush}">
+  <Window.Styles>
+    <!-- Pure Fluent defaults -->
+    <Style Selector="Border.auth-shell">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.auth-titlebar">
+      <Setter Property="Background" Value="{DynamicResource TitleBarBgBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Panel.auth-body">
+      <Setter Property="Background" Value="{DynamicResource ContentBgBrush}" />
+    </Style>
+    <Style Selector="Grid.auth-unlock-form">
+      <Setter Property="Margin" Value="28,24,28,24" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Grid.auth-login-form">
+      <Setter Property="Margin" Value="26,14,26,16" />
+    </Style>
+    <Style Selector="Border.auth-hud-card">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <!-- Starlight Mio (Soft Anime 760x470 split layout) overrides -->
+    <Style Selector="Window.gorgeous Border.auth-shell">
+      <Setter Property="BorderBrush" Value="{DynamicResource MioGlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Window.gorgeous Border.auth-titlebar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Window.gorgeous Panel.auth-body">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.gorgeous Grid.auth-unlock-form">
+      <Setter Property="Margin" Value="34,12,34,20" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.gorgeous Grid.auth-login-form">
+      <Setter Property="Margin" Value="30,6,30,18" />
+    </Style>
+
+    <!-- Launcher Astral (880x520 full-bleed HoYoPlay-level immersion!) overrides -->
+    <Style Selector="Window.launcher Border.auth-shell">
+      <Setter Property="BorderBrush" Value="{DynamicResource LauncherGlassBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Window.launcher Border.auth-titlebar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Window.launcher Panel.auth-body">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Window.launcher Border.auth-hud-card">
+      <Setter Property="BorderBrush" Value="{DynamicResource LauncherHoloBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1.2" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Margin" Value="0,10,36,28" />
+      <Setter Property="BoxShadow" Value="{DynamicResource LauncherFloatingShadow}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.launcher Grid.auth-unlock-form">
+      <Setter Property="Margin" Value="28,24,28,22" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Window.launcher Grid.auth-login-form">
+      <Setter Property="Margin" Value="26,18,26,18" />
+    </Style>
+
+    <!-- Gentle micro-animations (strictly gated by both .gorgeous and .mio-anim) -->
+    <Style Selector="Window.gorgeous.mio-anim Panel.mio-hero-float">
+      <Setter Property="RenderTransform">
+        <TranslateTransform Y="0" />
+      </Setter>
+      <Style.Animations>
+        <Animation Duration="0:0:4.6" IterationCount="INFINITE" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="TranslateTransform.Y" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="50%">
+            <Setter Property="TranslateTransform.Y" Value="-3.5" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="TranslateTransform.Y" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window.gorgeous.mio-anim PathIcon.mio-twinkle">
+      <Style.Animations>
+        <Animation Duration="0:0:3.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.34" />
+          </KeyFrame>
+          <KeyFrame Cue="50%">
+            <Setter Property="Opacity" Value="0.96" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.34" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Window.gorgeous.mio-anim PathIcon.mio-twinkle-slow">
+      <Style.Animations>
+        <Animation Duration="0:0:3.8" Delay="0:0:1.1" IterationCount="INFINITE" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.28" />
+          </KeyFrame>
+          <KeyFrame Cue="50%">
+            <Setter Property="Opacity" Value="0.90" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.28" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <Border Classes="auth-shell">
+    <Panel>
+      <!-- LAUNCHER ASTRAL FULL-BLEED 16:9 KEY VISUAL LAYER (Spans edge-to-edge under titlebar!) -->
+      <ctrl:MioLauncherBackdrop Scene="Auth"
+                                ShowCharacter="{Binding ShowMascot}"
+                                ShowDecorations="{Binding ShowLauncherDecorations}"
+                                EnableAnimations="{Binding EnableMicroAnimations}"
+                                IsVisible="{Binding IsLauncherMode}" />
+
+      <!-- Draggable background region in Launcher mode -->
+      <Border Background="Transparent"
+              IsVisible="{Binding IsLauncherMode}"
+              PointerPressed="OnTitleBarPointerPressed" />
+
+      <!-- Left-bottom Tech-Moe Guardian Nameplate Badge (Launcher Astral Mode) -->
+      <Panel VerticalAlignment="Bottom"
+             HorizontalAlignment="Left"
+             Margin="26,0,0,24"
+             IsHitTestVisible="False"
+             IsVisible="{Binding IsLauncherMode}">
+        <Border CornerRadius="12"
+                BorderBrush="{DynamicResource LauncherHoloBorderBrush}"
+                BorderThickness="1"
+                BoxShadow="{DynamicResource LauncherHudShadow}"
+                ClipToBounds="True">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}" Opacity="0.86" />
+            <Border Classes="launcher-specular-edge" />
+            <StackPanel Margin="14,10,18,10" Spacing="3">
+              <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconKeyhole}"
+                          Width="15" Height="15"
+                          Foreground="{DynamicResource LauncherGoldStrokeBrush}" />
+                <TextBlock Text="KAGIMIO"
+                           FontSize="13.5" FontWeight="Bold"
+                           LetterSpacing="1.1"
+                           Foreground="{DynamicResource LauncherTextPrimaryBrush}" />
+                <Path Classes="mio-twinkle"
+                      Data="{StaticResource IconSparkle}"
+                      Fill="{DynamicResource LauncherSparkleBrush}"
+                      Width="10" Height="10" Stretch="Uniform" />
+                <TextBlock Text="{Binding Loc[auth.mioGuardianBadge]}"
+                           FontSize="11.5" FontWeight="Medium"
+                           Foreground="{DynamicResource LauncherTextSecondaryBrush}"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding Loc[auth.launcherProtocol]}"
+                         Classes="mono"
+                         FontSize="10"
+                         LetterSpacing="0.8"
+                         Foreground="{DynamicResource LauncherGoldStrokeBrush}"
+                         Opacity="0.9" />
+            </StackPanel>
+          </Panel>
+        </Border>
+      </Panel>
+
+      <Grid ColumnDefinitions="Auto,*">
+        <!-- LEFT HERO COLUMN (330px, visible ONLY in Soft Anime / StarlightMio mode) -->
+      <Panel Grid.Column="0"
+             Width="330"
+             ClipToBounds="True"
+             Background="{DynamicResource MioWindowBgBrush}"
+             IsVisible="{Binding IsGorgeousMode}"
+             PointerPressed="OnTitleBarPointerPressed">
+        <!-- Full-bleed Character Portrait (ShowMascot == true) -->
+        <Panel Margin="-6"
+               Classes="mio-hero-float"
+               IsHitTestVisible="False"
+               IsVisible="{Binding ShowHeroArtwork}">
+          <ctrl:DeferredImage AssetUri="avares://KagiMio.Desktop/Assets/mio_auth_hero_light.png"
+                 Stretch="UniformToFill"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 IsVisible="{DynamicResource IsLightTheme}" />
+          <ctrl:DeferredImage AssetUri="avares://KagiMio.Desktop/Assets/mio_auth_hero_dark.png"
+                 Stretch="UniformToFill"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 IsVisible="{DynamicResource IsDarkTheme}" />
+        </Panel>
+
+        <!-- Abstract Starlight Backdrop + Centered Gold Key Emblem (ShowMascot == false) -->
+        <Panel IsHitTestVisible="False"
+               IsVisible="{Binding ShowHeroAbstract}">
+          <ctrl:DeferredImage AssetUri="avares://KagiMio.Desktop/Assets/mio_bg_starlight_light.png"
+                 Stretch="UniformToFill"
+                 Opacity="0.92"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 IsVisible="{DynamicResource IsLightTheme}" />
+          <ctrl:DeferredImage AssetUri="avares://KagiMio.Desktop/Assets/mio_bg_starlight_dark.png"
+                 Stretch="UniformToFill"
+                 Opacity="0.92"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 IsVisible="{DynamicResource IsDarkTheme}" />
+
+          <Panel HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Margin="0,0,0,34"
+                 Classes="mio-hero-float">
+            <Border Width="148" Height="148"
+                    CornerRadius="99"
+                    Background="{DynamicResource MioHaloInnerBrush}"
+                    BorderBrush="{DynamicResource MioHaloRingBrush}"
+                    BorderThickness="1" />
+            <Border Width="108" Height="108"
+                    CornerRadius="99"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BorderBrush="{DynamicResource MioGoldStrokeBrush}"
+                    BorderThickness="1"
+                    Opacity="0.45" />
+            <PathIcon Data="{StaticResource IconKeyLogo}"
+                      Width="48" Height="48"
+                      Foreground="{DynamicResource MioGoldStrokeBrush}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+          </Panel>
+        </Panel>
+
+        <!-- Subtle Bottom Scrim for Frosted Nameplate Legibility -->
+        <Border VerticalAlignment="Bottom"
+                Height="120"
+                IsHitTestVisible="False"
+                IsVisible="{DynamicResource IsLightTheme}">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+              <GradientStop Offset="0" Color="#00E8F2FF" />
+              <GradientStop Offset="1" Color="#80E8F2FF" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <Border VerticalAlignment="Bottom"
+                Height="120"
+                IsHitTestVisible="False"
+                IsVisible="{DynamicResource IsDarkTheme}">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+              <GradientStop Offset="0" Color="#000B1224" />
+              <GradientStop Offset="1" Color="#9E0B1224" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+
+        <!-- Seamless Horizontal Edge-Fade Gradient into Right Crystal Form Panel -->
+        <Border HorizontalAlignment="Right"
+                Width="64"
+                IsHitTestVisible="False"
+                IsVisible="{DynamicResource IsLightTheme}">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+              <GradientStop Offset="0" Color="#00EFF6FF" />
+              <GradientStop Offset="0.65" Color="#8CEEF5FF" />
+              <GradientStop Offset="1" Color="#F0EEF5FF" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <Border HorizontalAlignment="Right"
+                Width="64"
+                IsHitTestVisible="False"
+                IsVisible="{DynamicResource IsDarkTheme}">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+              <GradientStop Offset="0" Color="#000E162B" />
+              <GradientStop Offset="0.65" Color="#940E172E" />
+              <GradientStop Offset="1" Color="#F2111B33" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+
+        <!-- Champagne-Gold Inner Frame + Corner Filigree + Twinkling Stars -->
+        <Panel IsHitTestVisible="False"
+               IsVisible="{Binding ShowGorgeousDecorations}">
+          <Border Margin="10"
+                  CornerRadius="8"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource MioGoldStrokeBrush}"
+                  Opacity="0.34" />
+          <ctrl:MioCornerFiligree CornerSize="20" CornerMargin="10" ShowSparkles="True" />
+
+          <PathIcon Classes="mio-twinkle"
+                    Data="{StaticResource IconSparkle}"
+                    Width="12" Height="12"
+                    Foreground="{DynamicResource MioStarSparkleBrush}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="32,34,0,0"
+                    Opacity="0.82" />
+          <PathIcon Classes="mio-twinkle-slow"
+                    Data="{StaticResource IconSparkle}"
+                    Width="8" Height="8"
+                    Foreground="{DynamicResource MioStarSparkleBrush}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,56,42,0"
+                    Opacity="0.68" />
+          <PathIcon Classes="mio-twinkle"
+                    Data="{StaticResource IconSparkle}"
+                    Width="10" Height="10"
+                    Foreground="{DynamicResource MioStarSparkleBrush}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom"
+                    Margin="28,0,0,86"
+                    Opacity="0.72" />
+        </Panel>
+
+        <!-- Frosted Glass Bottom Guardian Nameplate -->
+        <Panel VerticalAlignment="Bottom"
+               HorizontalAlignment="Stretch"
+               Margin="18,0,22,18"
+               IsHitTestVisible="False">
+          <Border CornerRadius="10"
+                  Background="#D8FFFFFF"
+                  BorderBrush="{DynamicResource MioGlassBorderBrush}"
+                  BorderThickness="1"
+                  IsVisible="{DynamicResource IsLightTheme}">
+            <StackPanel Spacing="0">
+              <Border Classes="mio-specular-edge" Margin="10,0,10,0" />
+              <StackPanel Orientation="Horizontal"
+                          Spacing="7"
+                          HorizontalAlignment="Center"
+                          Margin="12,8,12,7">
+                <PathIcon Data="{StaticResource IconKeyhole}"
+                          Width="15" Height="15"
+                          Foreground="{DynamicResource MioGoldStrokeBrush}"
+                          VerticalAlignment="Center" />
+                <TextBlock Text="KagiMio"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="#182342"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="·"
+                           FontSize="12.5"
+                           Foreground="#8092B3"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Loc[auth.mioGuardianBadge]}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="#42557A"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+              <Border Height="1.5" Margin="20,0,20,0" Opacity="0.82">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="#00C9973E" />
+                    <GradientStop Offset="0.5" Color="#E0C9973E" />
+                    <GradientStop Offset="1" Color="#00C9973E" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <Border CornerRadius="10"
+                  Background="#BD101A32"
+                  BorderBrush="{DynamicResource MioGlassBorderBrush}"
+                  BorderThickness="1"
+                  IsVisible="{DynamicResource IsDarkTheme}">
+            <StackPanel Spacing="0">
+              <Border Classes="mio-specular-edge" Margin="10,0,10,0" />
+              <StackPanel Orientation="Horizontal"
+                          Spacing="7"
+                          HorizontalAlignment="Center"
+                          Margin="12,8,12,7">
+                <PathIcon Data="{StaticResource IconKeyhole}"
+                          Width="15" Height="15"
+                          Foreground="{DynamicResource MioGoldStrokeBrush}"
+                          VerticalAlignment="Center" />
+                <TextBlock Text="KagiMio"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="#F1F5FF"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="·"
+                           FontSize="12.5"
+                           Foreground="#7A8FB5"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Loc[auth.mioGuardianBadge]}"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Foreground="#C4D4F2"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+              <Border Height="1.5" Margin="20,0,20,0" Opacity="0.88">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Offset="0" Color="#00E8C56E" />
+                    <GradientStop Offset="0.5" Color="#E6E8C56E" />
+                    <GradientStop Offset="1" Color="#00E8C56E" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Panel>
+      </Panel>
+
+      <!-- RIGHT FORM COLUMN (430px in Starlight Mio / 420px in Pure Fluent / Floating HUD in Launcher Astral) -->
+      <Grid Grid.Column="1" RowDefinitions="38,*">
+        <!-- 38px Custom Title Bar: Key Logo + KagiMio (Pure Mode) | Minimize + Close ONLY -->
+        <Border Grid.Row="0"
+                Classes="auth-titlebar"
+                PointerPressed="OnTitleBarPointerPressed">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        Margin="14,0,0,0"
+                        VerticalAlignment="Center"
+                        IsVisible="{Binding IsPureFluentMode}">
+              <PathIcon Data="{StaticResource IconKeyLogo}" Width="15" Height="15"
+                        Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="KagiMio" FontSize="12.5" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Panel Grid.Column="1">
+              <!-- Pure & Soft Anime inline controls -->
+              <StackPanel Orientation="Horizontal"
+                          IsVisible="{Binding IsLauncherMode, Converter={StaticResource BoolNotConverter}}">
+                <Button Classes="win-ctrl" Height="38"
+                        Click="OnMinimizeClicked"
+                        ToolTip.Tip="{Binding Loc[win.minimize]}">
+                  <PathIcon Data="{StaticResource IconWinMin}" Width="10" Height="10" />
+                </Button>
+                <Button Classes="win-ctrl win-ctrl-close" Height="38"
+                        Click="OnCloseClicked"
+                        ToolTip.Tip="{Binding Loc[win.close]}">
+                  <PathIcon Data="{StaticResource IconWinClose}" Width="10" Height="10" />
+                </Button>
+              </StackPanel>
+
+              <!-- Launcher Astral floating translucent pill controls -->
+              <Border Classes="launcher-title-capsule"
+                      Margin="0,6,12,0"
+                      ClipToBounds="True"
+                      VerticalAlignment="Center"
+                      IsVisible="{Binding IsLauncherMode}">
+                <StackPanel Orientation="Horizontal">
+                  <Button Classes="win-ctrl" Width="34" Height="26"
+                          Click="OnMinimizeClicked"
+                          ToolTip.Tip="{Binding Loc[win.minimize]}">
+                    <PathIcon Data="{StaticResource IconWinMin}" Width="9.5" Height="9.5" />
+                  </Button>
+                  <Button Classes="win-ctrl win-ctrl-close" Width="34" Height="26"
+                          Click="OnCloseClicked"
+                          ToolTip.Tip="{Binding Loc[win.close]}">
+                    <PathIcon Data="{StaticResource IconWinClose}" Width="9.5" Height="9.5" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </Panel>
+          </Grid>
+        </Border>
+
+        <!-- Window Body -->
+        <Panel Grid.Row="1" Classes="auth-body">
+          <!-- Floating Translucent Crystal Login Pod Wrapper (seamless transparent pass-through in Pure/Soft modes) -->
+          <Border Classes="auth-hud-card"
+                  ClipToBounds="True">
+            <Border.Styles>
+              <Style Selector="Border.auth-hud-card">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+              </Style>
+              <Style Selector="Window.launcher Border.auth-hud-card">
+                <Setter Property="Width" Value="380" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+              </Style>
+            </Border.Styles>
+            <Panel>
+              <!-- Dynamic opacity frosted glass tint strictly behind form content in Launcher mode -->
+              <Border Background="{DynamicResource LauncherHudTintBrush}"
+                      Opacity="{Binding LauncherPanelOpacity}"
+                      IsHitTestVisible="False"
+                      IsVisible="{Binding IsLauncherMode}" />
+              <Border Classes="launcher-specular-edge"
+                      IsVisible="{Binding IsLauncherMode}" />
+              <ctrl:MioCornerFiligree CornerSize="18"
+                                      CornerMargin="6"
+                                      ShowSparkles="True"
+                                      Opacity="0.7"
+                                      IsVisible="{Binding ShowLauncherDecorations}" />
+
+              <!-- Subtle Corner Filigree inside Right Form Area (Starlight Mio Decorations ON) -->
+              <ctrl:MioCornerFiligree CornerSize="16"
+                                      CornerMargin="8"
+                                      ShowSparkles="False"
+                                      Opacity="0.45"
+                                      IsVisible="{Binding ShowGorgeousDecorations}" />
+
+          <!-- UNLOCK VIEW -->
+          <Panel IsVisible="{Binding IsUnlockMode}">
+            <!-- Optional Subtle Line-Art Corner Watermark (Pure Fluent Mode + ShowMascot) -->
+            <Panel Width="104" Height="104"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,10,8"
+                   Opacity="0.14"
+                   IsHitTestVisible="False"
+                   IsVisible="{Binding ShowFluentWatermark}">
+              <Image Source="avares://KagiMio.Desktop/Assets/mio_watermark_light.png"
+                     Stretch="Uniform"
+                     RenderOptions.BitmapInterpolationMode="HighQuality"
+                     IsVisible="{DynamicResource IsLightTheme}" />
+              <Image Source="avares://KagiMio.Desktop/Assets/mio_watermark_dark.png"
+                     Stretch="Uniform"
+                     RenderOptions.BitmapInterpolationMode="HighQuality"
+                     IsVisible="{DynamicResource IsDarkTheme}" />
+            </Panel>
+
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" Classes="auth-unlock-form">
+              <!-- Top Clean Single Avatar Header -->
+              <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,16">
+                <Border Grid.Column="0"
+                        Width="46" Height="46"
+                        Margin="0,0,13,0"
+                        CornerRadius="99"
+                        Background="{DynamicResource AvatarBgBrush}"
+                        BorderBrush="{DynamicResource AvatarRingBrush}"
+                        BorderThickness="1">
+                  <Panel>
+                    <TextBlock Text="{Binding UserInitial}"
+                               FontSize="18" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AvatarTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsVisible="{Binding HasUserInitial}" />
+                    <PathIcon Data="{StaticResource IconUser}"
+                              Width="20" Height="20"
+                              Foreground="{DynamicResource AvatarTextBrush}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              IsVisible="{Binding HasUserInitial, Converter={StaticResource BoolNotConverter}}" />
+                  </Panel>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                  <TextBlock Text="{Binding Loc[auth.welcome]}"
+                             FontSize="18" FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0"
+                               Margin="0,0,4,0"
+                               Text="{Binding CurrentAccountEmail}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1"
+                            Classes="btn-link"
+                            Content="{Binding Loc[auth.switchAccount]}"
+                            Command="{Binding SwitchToLoginCommand}" />
+                  </Grid>
+                </StackPanel>
+              </Grid>
+
+              <!-- Delicate Sparkle Divider (Starlight Mio Decorations ON) -->
+              <ctrl:MioSparkleDivider Grid.Row="1"
+                                      SparkleSize="11"
+                                      Margin="0,0,0,14"
+                                      IsVisible="{Binding ShowGorgeousDecorations}" />
+
+              <!-- Strict Unlock Action Flow: Master Password -> Primary Unlock -> 'or' -> Windows Hello -->
+              <StackPanel Grid.Row="2" Spacing="12">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="{Binding Loc[auth.masterPassword]}"
+                             FontSize="12.5" FontWeight="Medium"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox x:Name="UnlockPasswordBox"
+                           Classes="f-input"
+                           Classes.mio-input="{Binding IsGorgeousMode}"
+                           MinHeight="36"
+                           Text="{Binding MasterPassword, Mode=TwoWay}"
+                           Watermark="{Binding Loc[auth.masterPasswordPh]}"
+                           PasswordChar="•"
+                           RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
+                           KeyDown="OnUnlockPasswordKeyDown">
+                    <TextBox.InnerRightContent>
+                      <Button Classes="icon-btn"
+                              Width="28" Height="28"
+                              Margin="0,0,4,0"
+                              Focusable="False"
+                              Command="{Binding TogglePasswordVisibilityCommand}"
+                              ToolTip.Tip="{Binding Loc[common.toggleVisibility]}">
+                        <Panel>
+                          <PathIcon Data="{StaticResource IconEyeOff}" Width="14" Height="14" IsVisible="{Binding IsPasswordVisible}" />
+                          <PathIcon Data="{StaticResource IconEye}" Width="14" Height="14" IsVisible="{Binding IsPasswordVisible, Converter={StaticResource BoolNotConverter}}" />
+                        </Panel>
+                      </Button>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                </StackPanel>
+
+                <!-- Primary Button Directly Below Password Field (With Shimmer Sweep in Launcher Mode!) -->
+                <Panel ClipToBounds="True">
+                  <Button Classes="btn-primary"
+                          Classes.mio-btn-primary="{Binding IsGorgeousMode}"
+                          HorizontalAlignment="Stretch"
+                          Height="38"
+                          Content="{Binding Loc[auth.unlockBtn]}"
+                          Command="{Binding UnlockWithPasswordCommand}"
+                          IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNotConverter}}" />
+                  <Border Classes="launcher-shimmer-bar"
+                          CornerRadius="10"
+                          IsVisible="{Binding IsLauncherMode}" />
+                </Panel>
+
+                <!-- Inline Error Slot -->
+                <TextBlock Text="{Binding ErrorMessage}"
+                           FontSize="12"
+                           Foreground="{DynamicResource DangerBrush}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <!-- Subtle 'or' Divider + Windows Hello Secondary Button -->
+                <StackPanel Spacing="10" IsVisible="{Binding ShowWindowsHelloButton}">
+                  <Grid ColumnDefinitions="*,Auto,*">
+                    <Border Grid.Column="0" Height="1" Background="{DynamicResource DividerBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[auth.or]}" Margin="10,0" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    <Border Grid.Column="2" Height="1" Background="{DynamicResource DividerBrush}" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Button Classes="btn-secondary"
+                          HorizontalAlignment="Stretch"
+                          Height="36"
+                          Command="{Binding UnlockWithHelloCommand}"
+                          IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNotConverter}}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconHello}" Width="16" Height="16" />
+                      <TextBlock Text="{Binding Loc[auth.helloBtn]}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Bottom Foot Note -->
+              <TextBlock Grid.Row="3"
+                         Margin="0,18,0,0"
+                         Text="{Binding Loc[auth.lockedNote]}"
+                         HorizontalAlignment="Center"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource TextTertiaryBrush}" />
+            </Grid>
+          </Panel>
+
+          <!-- LOGIN VIEW (Dynamic SizeToContent Height in Pure Mode, Fixed 760x470 Scrolling in Starlight Mio) -->
+          <Grid RowDefinitions="Auto,*,Auto"
+                Classes="auth-login-form"
+                IsVisible="{Binding IsLoginMode}">
+            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,10">
+              <Button Classes="btn-link" HorizontalAlignment="Left" Padding="4,2"
+                      Command="{Binding BackToUnlockCommand}"
+                      IsVisible="{Binding CanReturnToUnlock}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <PathIcon Data="{StaticResource IconArrowLeft}" Width="13" Height="13" />
+                  <TextBlock Text="{Binding Loc[auth.backToUnlock]}" />
+                </StackPanel>
+              </Button>
+              <TextBlock Text="{Binding Loc[auth.loginTitle]}"
+                         FontSize="17" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}" />
+              <ctrl:MioSparkleDivider SparkleSize="10"
+                                      Margin="0,4,0,0"
+                                      IsVisible="{Binding ShowGorgeousDecorations}" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1"
+                          MaxHeight="520"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Spacing="9" Margin="0,0,2,0">
+                <!-- Server Type Soft Rounded ComboBox (US / EU / Self-Hosted) -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[auth.serverType]}" FontSize="12" FontWeight="Medium"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ComboBox Classes="f-combo" HorizontalAlignment="Stretch" MinHeight="34"
+                            SelectedIndex="{Binding SelectedServerType, Mode=TwoWay, Converter={StaticResource ServerTypeIndexConverter}}">
+                    <ComboBoxItem Content="{Binding Loc[auth.serverOfficialUs]}" />
+                    <ComboBoxItem Content="{Binding Loc[auth.serverOfficialEu]}" />
+                    <ComboBoxItem Content="{Binding Loc[auth.serverSelfHosted]}" />
+                  </ComboBox>
+                </StackPanel>
+
+                <!-- Self-Hosted Server URL (Hidden Automatically for Official Bitwarden US/EU) -->
+                <StackPanel Spacing="4" IsVisible="{Binding ShowServerUrlField}">
+                  <TextBlock Text="{Binding Loc[auth.serverUrl]}" FontSize="12" FontWeight="Medium"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input"
+                           Classes.mio-input="{Binding IsGorgeousMode}"
+                           FontSize="13"
+                           Text="{Binding ServerUrl, Mode=TwoWay}"
+                           Watermark="{Binding Loc[auth.serverUrlPh]}" />
+                </StackPanel>
+
+                <!-- Email -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[auth.email]}" FontSize="12" FontWeight="Medium"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input"
+                           Classes.mio-input="{Binding IsGorgeousMode}"
+                           FontSize="13"
+                           Text="{Binding Email, Mode=TwoWay}"
+                           Watermark="{Binding Loc[auth.emailPh]}" />
+                </StackPanel>
+
+                <!-- Master Password -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[auth.masterPassword]}" FontSize="12" FontWeight="Medium"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input"
+                           Classes.mio-input="{Binding IsGorgeousMode}"
+                           FontSize="13"
+                           Text="{Binding MasterPassword, Mode=TwoWay}"
+                           Watermark="{Binding Loc[auth.masterPasswordPh]}"
+                           PasswordChar="•"
+                           RevealPassword="{Binding IsPasswordVisible, Mode=TwoWay}"
+                           KeyDown="OnLoginSubmitKeyDown">
+                    <TextBox.InnerRightContent>
+                      <Button Classes="icon-btn" Width="28" Height="28" Margin="0,0,4,0"
+                              Focusable="False"
+                              Command="{Binding TogglePasswordVisibilityCommand}"
+                              ToolTip.Tip="{Binding Loc[common.toggleVisibility]}">
+                        <Panel>
+                          <PathIcon Data="{StaticResource IconEyeOff}" Width="14" Height="14" IsVisible="{Binding IsPasswordVisible}" />
+                          <PathIcon Data="{StaticResource IconEye}" Width="14" Height="14" IsVisible="{Binding IsPasswordVisible, Converter={StaticResource BoolNotConverter}}" />
+                        </Panel>
+                      </Button>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                </StackPanel>
+
+                <!-- Compact Two-Factor / New Device Verification Box (Reveals on Challenge) -->
+                <StackPanel Spacing="4" IsVisible="{Binding IsTwoFactorRequired}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding TwoFactorLabelText}" FontSize="12" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="btn-link" FontSize="11.5" Padding="4,1"
+                            Content="{Binding Loc[auth.sendEmailCode]}"
+                            Command="{Binding SendEmailCodeCommand}"
+                            IsVisible="{Binding CanSendEmailCode}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNotConverter}}" />
+                  </Grid>
+                  <TextBox Classes="f-input mono"
+                           Classes.mio-input="{Binding IsGorgeousMode}"
+                           FontSize="13"
+                           Text="{Binding TwoFactorCode, Mode=TwoWay}"
+                           Watermark="{Binding Loc[auth.twoFactorPh]}"
+                           KeyDown="OnLoginSubmitKeyDown" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding InfoMessage}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource OkBrush}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding InfoMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           FontSize="11.5"
+                           Foreground="{DynamicResource DangerBrush}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <Panel ClipToBounds="True" Margin="0,3,0,0">
+                  <Button Classes="btn-primary"
+                          Classes.mio-btn-primary="{Binding IsGorgeousMode}"
+                          HorizontalAlignment="Stretch"
+                          Height="38"
+                          Content="{Binding Loc[auth.loginBtn]}"
+                          Command="{Binding LoginAndSyncCommand}"
+                          IsEnabled="{Binding IsBusy, Converter={StaticResource BoolNotConverter}}" />
+                  <Border Classes="launcher-shimmer-bar"
+                          CornerRadius="10"
+                          IsVisible="{Binding IsLauncherMode}" />
+                </Panel>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer Compatibility Note -->
+            <TextBlock Grid.Row="2"
+                       Margin="0,10,0,0"
+                       Text="{Binding Loc[auth.loginNote]}"
+                       HorizontalAlignment="Center"
+                       FontSize="11"
+                       Foreground="{DynamicResource TextTertiaryBrush}" />
+          </Grid>
+            </Panel>
+          </Border>
+        </Panel>
+      </Grid>
+      </Grid>
+    </Panel>
+  </Border>
+</Window>

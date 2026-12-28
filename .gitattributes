@@ -1,0 +1,8 @@
+* text=auto
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.rs text eol=lf
+core/crates/*/tests/vectors/** text eol=lf
+*.png binary
+*.jpeg binary
+*.ico binary

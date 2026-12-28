@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>KagiMio · 本地字段实验</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #25334b; font: 14px/1.6 "Microsoft YaHei UI", "Segoe UI", sans-serif;
+           background: linear-gradient(135deg,#f0f8ff 10%,#fcfdff 52%,#f4f0ff); min-height: 100vh }
+    main { max-width: 570px; padding: 29px 32px; margin: auto }
+    header { display:flex; justify-content:space-between; align-items:center; color:#425d87;
+             font: 600 13px/1.4 "Segoe UI",sans-serif; letter-spacing:1.4px }
+    header b { font-weight: 600; background:#dceaff; border-radius:16px; padding:5px 12px; letter-spacing:0 }
+    h1 { font-size:23px; letter-spacing:.4px; margin:16px 0 2px }
+    p { color:#586881; margin:4px 0 16px }
+    #board { background:white; border:1px solid #d7e3f5; box-shadow:0 10px 24px #34456909;
+             padding:18px 22px; border-radius:18px; min-height:190px }
+    #board > div.label { margin-bottom:4px; margin-top:11px }
+    #board > div.label:first-child { margin-top:0 }
+    input,.field { width:100%; height:38px; padding:6px 9px; font:inherit; color:inherit;
+                   border-radius:8px; border:1px solid #bacde2; background:#fbfdff }
+    [role=group] { border-radius:9px }
+    .field [role=group] { min-height:20px }
+    .ghost { display:none }
+    :focus { outline:2px solid #477ed1; outline-offset:1px; background-color:#f5faff }
+    #status { margin-top:16px; color:#365f99; font-weight:500 }
+    #progress { height:4px; background:#d9e6fa; border-radius:8px }
+    #bar { height:100%; width:0; background:#759deb; border-radius:8px }
+    .mask { -webkit-text-security:disc }
+  </style>
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span>KagiMio　/　LOCAL LAB</span><b id="step">离线</b></header>
+    <h1 id="title">登录字段对照实验</h1>
+    <p>只使用本地空白样本和虚构账号。请不要输入任何内容。</p>
+    <div id="board"><p>本次会自动切换样本。所有字段仅供观察，无法提交。</p></div>
+    <p id="status">请单击此窗口空白处并保持在前台，实验将自动开始。</p>
+    <div id="progress" aria-hidden="true"><div id="bar"></div></div>
+  </main>
+</body>
+</html>

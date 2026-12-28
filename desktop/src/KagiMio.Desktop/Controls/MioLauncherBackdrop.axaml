@@ -1,0 +1,157 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:KagiMio.Desktop.Controls"
+             x:Class="KagiMio.Desktop.Controls.MioLauncherBackdrop"
+             IsHitTestVisible="False">
+  <Panel x:Name="RootBackdrop" ClipToBounds="True" IsHitTestVisible="False">
+    <!-- Layer 0: Base Atmospheric Gradient + Dual-Buffered Crossfade CG Stage (GPU Compositor Scale!) -->
+    <Border x:Name="BackdropGradient" Background="{DynamicResource LauncherWindowBgBrush}" IsHitTestVisible="False" />
+
+    <!-- The same buffers present the chosen scene or the theme's abstract wallpaper. -->
+    <Panel IsHitTestVisible="False">
+      <ctrl:WallpaperImage x:Name="BackKvImage"
+             Stretch="UniformToFill"
+             RenderOptions.BitmapInterpolationMode="MediumQuality"
+             IsHitTestVisible="False" />
+      <ctrl:WallpaperImage x:Name="FrontKvImage"
+             Stretch="UniformToFill"
+             Opacity="1"
+             RenderOptions.BitmapInterpolationMode="MediumQuality"
+             IsHitTestVisible="False" />
+    </Panel>
+
+    <!-- Layer 1: Zero-SaveLayer GPU-Composited Astrolabe Rings & Floating Starlight Particles -->
+    <!-- No nested Opacity on containers; all alphas live directly on brushes so Skia never allocates offscreen SaveLayers! -->
+    <Panel x:Name="EffectsLayer"
+           IsHitTestVisible="False">
+      <Panel x:Name="OrbitHost"
+             Width="420" Height="420"
+             HorizontalAlignment="Right"
+             VerticalAlignment="Center"
+             Margin="0,-18,18,0"
+             IsHitTestVisible="False">
+        <!-- Rotating a uniform circle about its own center is visually invariant.
+             Keep the tracks stationary so only the markings invalidate pixels. -->
+        <Canvas Width="420" Height="420" IsHitTestVisible="False">
+          <Ellipse Canvas.Left="10" Canvas.Top="10" Width="400" Height="400"
+                   Stroke="#36E8C56E"
+                   StrokeThickness="1.1" />
+          <Ellipse Canvas.Left="44" Canvas.Top="44" Width="332" Height="332"
+                   Stroke="#2B66BFFF"
+                   StrokeThickness="1.0" />
+          <Ellipse Canvas.Left="76" Canvas.Top="76" Width="268" Height="268"
+                   Stroke="#32E8C56E"
+                   StrokeThickness="1.0" />
+        </Canvas>
+        <!-- Outer Astrolabe Ring (GPU Compositor clockwise rotation) -->
+        <Canvas x:Name="OrbitOuter" Width="420" Height="420" IsHitTestVisible="False">
+          <Path Data="M 210 10 A 200 200 0 0 1 392 126"
+                Stroke="#7AE8C56E"
+                StrokeThickness="1.8" StrokeLineCap="Round" />
+          <Path Data="M 210 410 A 200 200 0 0 1 28 294"
+                Stroke="#7AE8C56E"
+                StrokeThickness="1.8" StrokeLineCap="Round" />
+          <Path Data="M 380 96 A 200 200 0 0 1 408 188"
+                Stroke="#6666BFFF"
+                StrokeThickness="1.4" StrokeLineCap="Round" />
+          <!-- Separate bounds avoid redrawing the full diameter for four short ticks. -->
+          <Path Data="M 210 4 L 210 20" Stroke="#5CE8C56E" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 210 400 L 210 416" Stroke="#5CE8C56E" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 4 210 L 20 210" Stroke="#5CE8C56E" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 400 210 L 416 210" Stroke="#5CE8C56E" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="{StaticResource IconSparkle}"
+                Fill="#CCF5DA8A"
+                Width="13" Height="13" Stretch="Uniform"
+                Canvas.Left="203.5" Canvas.Top="3.5" />
+          <Path Data="{StaticResource IconSparkle}"
+                Fill="#B08ED0FF"
+                Width="9" Height="9" Stretch="Uniform"
+                Canvas.Left="390" Canvas.Top="121" />
+        </Canvas>
+
+        <!-- Inner Astrolabe Ring (GPU Compositor counter-clockwise rotation) -->
+        <Canvas x:Name="OrbitInner" Width="420" Height="420" IsHitTestVisible="False">
+          <Path Data="M 210 76 A 134 134 0 0 1 334 160"
+                Stroke="#6B66BFFF"
+                StrokeThickness="1.5" StrokeLineCap="Round" />
+          <Path Data="M 210 344 A 134 134 0 0 1 86 260"
+                Stroke="#6B66BFFF"
+                StrokeThickness="1.5" StrokeLineCap="Round" />
+          <Path Data="M 88 210 L 106 210" Stroke="#6666BFFF" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 314 210 L 332 210" Stroke="#6666BFFF" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 210 88 L 210 106" Stroke="#6666BFFF" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="M 210 314 L 210 332" Stroke="#6666BFFF" StrokeThickness="1.2" StrokeLineCap="Round" />
+          <Path Data="{StaticResource IconSparkle}"
+                Fill="#CC66BFFF"
+                Width="10" Height="10" Stretch="Uniform"
+                Canvas.Left="339" Canvas.Top="205" />
+          <Path Data="{StaticResource IconSparkle}"
+                Fill="#BDF5DA8A"
+                Width="8" Height="8" Stretch="Uniform"
+                Canvas.Left="72" Canvas.Top="206" />
+        </Canvas>
+      </Panel>
+
+      <!-- Floating Starlight Motes & Four-Point Sparkles (GPU Compositor Offset + Opacity!) -->
+      <Path x:Name="Dust1"
+            Data="{StaticResource IconSparkle}"
+            Fill="#E8F5DA8A"
+            Width="12" Height="12" Stretch="Uniform"
+            HorizontalAlignment="Left" VerticalAlignment="Top"
+            Margin="136,108,0,0" />
+      <Path x:Name="Dust2"
+            Data="{StaticResource IconSparkle}"
+            Fill="#CC66BFFF"
+            Width="9" Height="9" Stretch="Uniform"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom"
+            Margin="-170,0,0,118" />
+      <Path x:Name="Dust3"
+            Data="{StaticResource IconSparkle}"
+            Fill="#E6F5DA8A"
+            Width="10" Height="10" Stretch="Uniform"
+            HorizontalAlignment="Right" VerticalAlignment="Top"
+            Margin="0,84,116,0" />
+      <Path x:Name="Dust4"
+            Data="{StaticResource IconSparkle}"
+            Fill="#D8F5DA8A"
+            Width="13" Height="13" Stretch="Uniform"
+            HorizontalAlignment="Center" VerticalAlignment="Top"
+            Margin="118,64,0,0" />
+      <Path x:Name="Dust5"
+            Data="{StaticResource IconSparkle}"
+            Fill="#C88AD0FF"
+            Width="10" Height="10" Stretch="Uniform"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Margin="0,0,286,98" />
+      <Ellipse x:Name="Dust6"
+               Width="4" Height="4"
+               Fill="#E6FFFFFF"
+               HorizontalAlignment="Center" VerticalAlignment="Center"
+               Margin="-76,130,0,0" />
+      <Ellipse x:Name="Dust7"
+               Width="5" Height="5"
+               Fill="#CCF5DA8A"
+               HorizontalAlignment="Right" VerticalAlignment="Center"
+               Margin="0,-84,160,0" />
+      <Ellipse x:Name="Dust8"
+               Width="4" Height="4"
+               Fill="#CC66BFFF"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom"
+               Margin="240,0,0,170" />
+    </Panel>
+
+    <!-- Layer 2: Soft Single-Sided Scrim (keeps HUD side crisp while character stays 100% vivid!) -->
+    <Border x:Name="LeftScrim"
+            Width="580"
+            HorizontalAlignment="Left"
+            Background="{DynamicResource LauncherScrimLeftBrush}"
+            IsVisible="False"
+            IsHitTestVisible="False" />
+    <Border x:Name="RightScrim"
+            Width="440"
+            HorizontalAlignment="Right"
+            Background="{DynamicResource LauncherScrimRightBrush}"
+            IsVisible="False"
+            IsHitTestVisible="False" />
+  </Panel>
+</UserControl>

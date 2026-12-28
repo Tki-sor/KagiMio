@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework Condition="$([MSBuild]::IsOSPlatform('Windows'))">net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework Condition="!$([MSBuild]::IsOSPlatform('Windows'))">net8.0</TargetFramework>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::IsOSPlatform('Windows'))">10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationTitle>KagiMio</ApplicationTitle>
+    <ApplicationIcon>Assets\kagimio.ico</ApplicationIcon>
+    <AssemblyName>KagiMio.Desktop</AssemblyName>
+    <RootNamespace>KagiMio.Desktop</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Version>0.9.2</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <KagiMioCoreReleaseDll>$(MSBuildThisFileDirectory)..\..\..\core\target\release\kagimio_core.dll</KagiMioCoreReleaseDll>
+    <KagiMioCoreDebugDll>$(MSBuildThisFileDirectory)..\..\..\core\target\debug\kagimio_core.dll</KagiMioCoreDebugDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KagiMio.Desktop.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KagiMio.Rendering/KagiMio.Rendering.csproj" />
+    <PackageReference Include="Avalonia" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.5" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <!-- Prefer Release native library when available, otherwise fall back to Debug build -->
+  <ItemGroup Condition="Exists('$(KagiMioCoreReleaseDll)')">
+    <Content Include="$(KagiMioCoreReleaseDll)">
+      <Link>kagimio_core.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('$(KagiMioCoreReleaseDll)') And Exists('$(KagiMioCoreDebugDll)')">
+    <Content Include="$(KagiMioCoreDebugDll)">
+      <Link>kagimio_core.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

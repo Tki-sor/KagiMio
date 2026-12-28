@@ -1,0 +1,328 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KagiMio.Desktop.ViewModels"
+             xmlns:models="using:KagiMio.Desktop.Models"
+             xmlns:ctrl="using:KagiMio.Desktop.Controls"
+             x:Class="KagiMio.Desktop.Views.GeneratorView"
+             x:DataType="vm:GeneratorViewModel">
+  <Panel>
+    <!-- Translucent Centered HUD Shell (Launcher Mode Only) -->
+    <Border MaxWidth="668"
+            Margin="16,8,16,14"
+            Classes="launcher-hud-shell"
+            ClipToBounds="True"
+            IsHitTestVisible="False"
+            IsVisible="{Binding IsLauncherMode}">
+      <Panel>
+        <Border Background="{DynamicResource LauncherHudTintBrush}"
+                Opacity="{Binding LauncherPanelOpacity}" />
+        <Border Classes="launcher-specular-edge" />
+      </Panel>
+    </Border>
+    <Border Classes="generator-scroll-host">
+      <ScrollViewer Classes="mio-chrome-content"
+                    VerticalScrollBarVisibility="Auto"
+                    AllowAutoHide="False">
+      <Border MaxWidth="640" Padding="24,18,24,24" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="10">
+        <!-- Page Heading -->
+        <TextBlock Text="{Binding Loc[gen.title]}"
+                   FontSize="18" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}" />
+
+        <!-- 1. Top: High-Contrast Mode Segmented Switcher (Strictly ABOVE Result Card) -->
+        <!-- Keep Skia's shadow layer local to the switch, with room for the blur. -->
+        <Border HorizontalAlignment="Left" ClipToBounds="True" Margin="-16" Padding="16">
+          <Border Classes="seg-bar">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="seg-btn"
+                      Classes.active="{Binding IsRandomMode}"
+                      Content="{Binding Loc[gen.modeRandom]}"
+                      Command="{Binding SetModeCommand}"
+                      CommandParameter="{x:Static models:PasswordGeneratorMode.RandomPassword}" />
+              <Button Classes="seg-btn"
+                      Classes.active="{Binding IsPassphraseMode}"
+                      Content="{Binding Loc[gen.modePhrase]}"
+                      Command="{Binding SetModeCommand}"
+                      CommandParameter="{x:Static models:PasswordGeneratorMode.Passphrase}" />
+            </StackPanel>
+          </Border>
+        </Border>
+
+        <!-- 2. Second: Result Card (Star-Key Holographic Card in Gorgeous Mode + Syntax-Colored Tokens + Refresh/Copy + 4-Segment Strength Bar) -->
+        <Border Classes="f-card mio-holo-card" CornerRadius="12" ClipToBounds="True">
+          <Panel>
+            <Border Classes="mio-specular-edge" IsVisible="{Binding IsGorgeousMode}" />
+            <ctrl:MioCornerFiligree CornerSize="18" CornerMargin="4"
+                                    ShowSparkles="True"
+                                    IsVisible="{Binding ShowGorgeousDecorations}" />
+            <StackPanel Spacing="9" Margin="16,13,16,12">
+              <Grid ColumnDefinitions="*,Auto">
+                <ctrl:TokenizedPasswordText Grid.Column="0"
+                                            Margin="0,0,12,0"
+                                            Tokens="{Binding CurrentTokens}"
+                                            FontFamily="{StaticResource MonoFontFamily}"
+                                            FontSize="18"
+                                            FontWeight="Medium"
+                                            TextWrapping="Wrap"
+                                            VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                  <Path Classes="mio-twinkle"
+                        Data="{StaticResource IconSparkle}"
+                        Fill="{DynamicResource MioStarSparkleBrush}"
+                        Width="11" Height="11"
+                        Stretch="Uniform"
+                        Margin="0,0,3,0"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False"
+                        IsVisible="{Binding ShowGorgeousDecorations}" />
+                  <Button Classes="icon-btn"
+                          Command="{Binding RegenerateCommand}"
+                          ToolTip.Tip="{Binding Loc[gen.regenerate]}">
+                    <PathIcon Data="{StaticResource IconSync}" Width="15" Height="15" />
+                  </Button>
+                  <Button Classes="icon-btn"
+                          Click="OnCopyCurrentClicked"
+                          ToolTip.Tip="{Binding Loc[common.copy]}">
+                    <PathIcon Data="{StaticResource IconCopy}" Width="15" Height="15" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <!-- 4-Segment Strength Progress Bar -->
+              <Grid ColumnDefinitions="*,Auto">
+                <Grid Grid.Column="0" ColumnDefinitions="*,*,*,*" VerticalAlignment="Center" Margin="0,0,10,0">
+                  <Border Grid.Column="0" Height="5" CornerRadius="99" Margin="0,0,3,0">
+                    <Border.Background>
+                      <MultiBinding Converter="{StaticResource StrengthSegmentBrushConverter}" ConverterParameter="1">
+                        <Binding Path="StrengthLevel" />
+                      </MultiBinding>
+                    </Border.Background>
+                  </Border>
+                  <Border Grid.Column="1" Height="5" CornerRadius="99" Margin="3,0">
+                    <Border.Background>
+                      <MultiBinding Converter="{StaticResource StrengthSegmentBrushConverter}" ConverterParameter="2">
+                        <Binding Path="StrengthLevel" />
+                      </MultiBinding>
+                    </Border.Background>
+                  </Border>
+                  <Border Grid.Column="2" Height="5" CornerRadius="99" Margin="3,0">
+                    <Border.Background>
+                      <MultiBinding Converter="{StaticResource StrengthSegmentBrushConverter}" ConverterParameter="3">
+                        <Binding Path="StrengthLevel" />
+                      </MultiBinding>
+                    </Border.Background>
+                  </Border>
+                  <Border Grid.Column="3" Height="5" CornerRadius="99" Margin="3,0,0,0">
+                    <Border.Background>
+                      <MultiBinding Converter="{StaticResource StrengthSegmentBrushConverter}" ConverterParameter="4">
+                        <Binding Path="StrengthLevel" />
+                      </MultiBinding>
+                    </Border.Background>
+                  </Border>
+                </Grid>
+
+                <TextBlock Grid.Column="1"
+                           MinWidth="58"
+                           TextAlignment="Right"
+                           FontSize="12" FontWeight="SemiBold"
+                           Text="{Binding StrengthLabel}"
+                           Foreground="{Binding StrengthLevel, Converter={StaticResource StrengthLabelBrushConverter}}" />
+              </Grid>
+            </StackPanel>
+          </Panel>
+        </Border>
+
+        <!-- 3. Third: Parameter Configuration Card -->
+        <Border Classes="f-card mio-glass-card">
+          <StackPanel>
+            <!-- Random Password Options -->
+            <StackPanel IsVisible="{Binding IsRandomMode}">
+              <!-- Length Slider -->
+              <Border Padding="16,9" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.length]}" Margin="0,0,16,0" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Slider Width="190" Minimum="8" Maximum="64" IsSnapToTickEnabled="True" TickFrequency="1"
+                            Value="{Binding Length, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Length}" Classes="mono" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentTextBrush}" Width="26" TextAlignment="Right" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- Uppercase -->
+              <Border Padding="16,8" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.upper]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding IncludeUppercase, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+
+              <!-- Lowercase -->
+              <Border Padding="16,8" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.lower]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding IncludeLowercase, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+
+              <!-- Numbers -->
+              <Border Padding="16,8" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.numbers]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding IncludeDigits, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+
+              <!-- Special Symbols + Conditional Custom Symbol Set -->
+              <Border Padding="16,8" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.symbols]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding IncludeSymbols, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+
+              <Border Padding="16,7"
+                      Background="{DynamicResource CardSubtleBgBrush}"
+                      BorderBrush="{DynamicResource DividerBrush}"
+                      BorderThickness="0,0,0,1"
+                      IsVisible="{Binding IncludeSymbols}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.customSymbols]}" FontSize="12" Margin="0,0,10,0"
+                             Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Classes="f-input mono" MinHeight="32" FontSize="12.5" Padding="9,5" Margin="0,0,10,0"
+                           Text="{Binding CustomSymbols, Mode=TwoWay}" />
+                  <Button Grid.Column="2" Classes="btn-link" Content="{Binding Loc[gen.resetDefault]}"
+                          Command="{Binding ResetCustomSymbolsCommand}" />
+                </Grid>
+              </Border>
+
+              <!-- Avoid Ambiguous Characters (Monospace 0, O, 1, l, I) -->
+              <Border Padding="16,8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[gen.ambiguousPrefix]}" FontSize="13.5" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource CardSubtleBgBrush}"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="6,1"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="0, O, 1, l, I" Classes="mono" FontSize="11.5"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Border>
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding AvoidAmbiguous, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <!-- Passphrase Options -->
+            <StackPanel IsVisible="{Binding IsPassphraseMode}">
+              <!-- Word Count Slider -->
+              <Border Padding="16,9" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.wordCount]}" Margin="0,0,16,0" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Slider Width="190" Minimum="3" Maximum="10" IsSnapToTickEnabled="True" TickFrequency="1"
+                            Value="{Binding WordCount, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding WordCount}" Classes="mono" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentTextBrush}" Width="26" TextAlignment="Right" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- Separator -->
+              <Border Padding="16,9" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.separator]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="1" Classes="f-combo" Width="170"
+                            SelectedIndex="{Binding Separator, Mode=TwoWay, Converter={StaticResource SeparatorIndexConverter}}">
+                    <ComboBoxItem Content="{Binding Loc[gen.sepHyphen]}" />
+                    <ComboBoxItem Content="{Binding Loc[gen.sepDot]}" />
+                    <ComboBoxItem Content="{Binding Loc[gen.sepUnderscore]}" />
+                    <ComboBoxItem Content="{Binding Loc[gen.sepSpace]}" />
+                  </ComboBox>
+                </Grid>
+              </Border>
+
+              <!-- Capitalize -->
+              <Border Padding="16,8" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.capitalize]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding CapitalizeWords, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+
+              <!-- Include Number -->
+              <Border Padding="16,8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[gen.includeNum]}" FontSize="13.5" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding IncludeNumberInPassphrase, Mode=TwoWay}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- 4. Fourth: Session History (Strictly Excludes Current Password) -->
+        <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Loc[gen.historyTitle]}" FontSize="13.5" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Loc[gen.historySub]}" FontSize="11.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="btn-link"
+                  Content="{Binding Loc[gen.clearHistory]}"
+                  Command="{Binding ClearHistoryCommand}"
+                  IsVisible="{Binding HasHistory}" />
+        </Grid>
+
+        <Border Classes="f-card mio-glass-card">
+          <Panel>
+            <TextBlock Text="{Binding Loc[gen.historyEmpty]}"
+                       Padding="16"
+                       TextAlignment="Center"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       IsVisible="{Binding HasHistory, Converter={StaticResource BoolNotConverter}}" />
+
+            <ItemsControl ItemsSource="{Binding History}" IsVisible="{Binding HasHistory}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:PasswordHistoryEntry">
+                  <Border Padding="14,7" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <ctrl:TokenizedPasswordText Grid.Column="0"
+                                                  Margin="0,0,10,0"
+                                                  Tokens="{Binding Tokens}"
+                                                  FontFamily="{StaticResource MonoFontFamily}"
+                                                  FontSize="12.5"
+                                                  TextTrimming="CharacterEllipsis"
+                                                  VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1"
+                                 Margin="0,0,8,0"
+                                 Text="{Binding CreatedAt, Converter={StaticResource TimeShortConverter}}"
+                                 FontSize="11.5"
+                                 Foreground="{DynamicResource TextTertiaryBrush}"
+                                 VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Classes="icon-btn"
+                              Click="OnCopyHistoryClicked"
+                              Tag="{Binding Value}"
+                              ToolTip.Tip="{Binding $parent[UserControl].((vm:GeneratorViewModel)DataContext).Loc[common.copy]}">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
+      </StackPanel>
+      </Border>
+      </ScrollViewer>
+    </Border>
+  </Panel>
+</UserControl>

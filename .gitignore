@@ -1,0 +1,25 @@
+# Local builds and test output
+/bin/
+/desktop/**/bin/
+/dist/
+**/obj/
+**/target/
+**/TestResults/
+*.pdb
+*.log
+*.dmp
+.vs/
+
+# arch-grower keeps a private snapshot repository here.
+/.arch/
+
+# Keep local settings and source archives out of version control.
+.env
+.env.*
+*.user
+*.zip
+desktop-data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*

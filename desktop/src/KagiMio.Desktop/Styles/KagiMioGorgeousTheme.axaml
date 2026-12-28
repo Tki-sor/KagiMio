@@ -1,0 +1,417 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- Light: 星雪光晕 · Starlight Snow -->
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="MioWindowBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#F4F9FF" />
+            <GradientStop Offset="0.52" Color="#E8F2FF" />
+            <GradientStop Offset="1" Color="#F1ECFF" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioGlassCardBgBrush" Color="#EBFFFFFF" />
+          <SolidColorBrush x:Key="MioGlassSubtleBgBrush" Color="#D9F2F7FF" />
+          <SolidColorBrush x:Key="MioInputBgBrush" Color="#E8FFFFFF" />
+
+          <LinearGradientBrush x:Key="MioGlassHighlightEdgeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#00FFFFFF" />
+            <GradientStop Offset="0.32" Color="#FFFFFFFF" />
+            <GradientStop Offset="0.68" Color="#99FFF1B8" />
+            <GradientStop Offset="1" Color="#00FFFFFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioGlassBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#D9FFFFFF" />
+            <GradientStop Offset="0.5" Color="#88A9C7F5" />
+            <GradientStop Offset="1" Color="#88DFBF70" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3478F6" />
+            <GradientStop Offset="0.52" Color="#60B5FF" />
+            <GradientStop Offset="1" Color="#8AA8FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#4486FF" />
+            <GradientStop Offset="0.52" Color="#72C1FF" />
+            <GradientStop Offset="1" Color="#9CB4FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientPressedBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#2964D6" />
+            <GradientStop Offset="0.52" Color="#499BE6" />
+            <GradientStop Offset="1" Color="#7290E6" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioGoldGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#C9973E" />
+            <GradientStop Offset="0.54" Color="#F0D07A" />
+            <GradientStop Offset="1" Color="#FFF1B8" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioGoldStrokeBrush" Color="#C9973E" />
+          <SolidColorBrush x:Key="MioGoldSoftBrush" Color="#24C9973E" />
+          <SolidColorBrush x:Key="MioGoldGlowBrush" Color="#59F0D07A" />
+
+          <LinearGradientBrush x:Key="MioHoloGlowBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#F4FFFFFF" />
+            <GradientStop Offset="0.5" Color="#F0ECF5FF" />
+            <GradientStop Offset="1" Color="#F2F4EEFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioHoloBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#CC60B5FF" />
+            <GradientStop Offset="0.55" Color="#B88AA8FF" />
+            <GradientStop Offset="1" Color="#CCE0B961" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioRailPillBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#3478F6" />
+            <GradientStop Offset="0.58" Color="#60B5FF" />
+            <GradientStop Offset="1" Color="#DFB95E" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioStarSparkleBrush" Color="#D4A23F" />
+          <LinearGradientBrush x:Key="MioToastDotBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3478F6" />
+            <GradientStop Offset="1" Color="#D4A23F" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="MioTextPrimaryBrush" Color="#182342" />
+          <SolidColorBrush x:Key="MioTextSecondaryBrush" Color="#516284" />
+          <SolidColorBrush x:Key="MioHaloRingBrush" Color="#4760B5FF" />
+
+          <RadialGradientBrush x:Key="MioHaloInnerBrush" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#4060B5FF" />
+            <GradientStop Offset="0.58" Color="#218AA8FF" />
+            <GradientStop Offset="1" Color="#00FFFFFF" />
+          </RadialGradientBrush>
+
+          <BoxShadows x:Key="MioCardShadow">0 6 22 0 #143478F6, 0 1 4 0 #12182342</BoxShadows>
+          <BoxShadows x:Key="MioPopupShadow">0 14 36 0 #263478F6, 0 4 12 0 #1F182342</BoxShadows>
+          <BoxShadows x:Key="MioHeroShadow">0 16 40 0 #243478F6, 0 4 14 0 #14C9973E</BoxShadows>
+          <BoxShadows x:Key="MioInputFocusShadow">0 0 0 2 #2B60B5FF, 0 0 8 0 #33DFBF70</BoxShadows>
+          <x:Double x:Key="MioFiligreeOpacity">0.78</x:Double>
+        </ResourceDictionary>
+
+        <!-- Dark: 午夜星域 · Midnight Astral -->
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="MioWindowBgBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#0B1224" />
+            <GradientStop Offset="0.54" Color="#131E3A" />
+            <GradientStop Offset="1" Color="#1C2348" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioGlassCardBgBrush" Color="#DF162038" />
+          <SolidColorBrush x:Key="MioGlassSubtleBgBrush" Color="#C71A2644" />
+          <SolidColorBrush x:Key="MioInputBgBrush" Color="#CC10192F" />
+
+          <LinearGradientBrush x:Key="MioGlassHighlightEdgeBrush" StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#00FFFFFF" />
+            <GradientStop Offset="0.32" Color="#599FD3FF" />
+            <GradientStop Offset="0.68" Color="#59F0D07A" />
+            <GradientStop Offset="1" Color="#00FFFFFF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioGlassBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#4F7CB8FF" />
+            <GradientStop Offset="0.5" Color="#3B5C78B8" />
+            <GradientStop Offset="1" Color="#52E8C56E" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#4F8CFF" />
+            <GradientStop Offset="0.52" Color="#60A5FA" />
+            <GradientStop Offset="1" Color="#A5B4FC" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientHoverBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#619AFF" />
+            <GradientStop Offset="0.52" Color="#74B4FF" />
+            <GradientStop Offset="1" Color="#B6C3FF" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioAccentGradientPressedBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#3D7AE6" />
+            <GradientStop Offset="0.52" Color="#4A92EB" />
+            <GradientStop Offset="1" Color="#8E9EED" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioGoldGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#C9973E" />
+            <GradientStop Offset="0.54" Color="#F0D07A" />
+            <GradientStop Offset="1" Color="#FFF1B8" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioGoldStrokeBrush" Color="#E8C56E" />
+          <SolidColorBrush x:Key="MioGoldSoftBrush" Color="#29E8C56E" />
+          <SolidColorBrush x:Key="MioGoldGlowBrush" Color="#4DE8C56E" />
+
+          <LinearGradientBrush x:Key="MioHoloGlowBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#EB141E3A" />
+            <GradientStop Offset="0.5" Color="#EB1A264A" />
+            <GradientStop Offset="1" Color="#E822244D" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioHoloBorderBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#CC60A5FA" />
+            <GradientStop Offset="0.55" Color="#B8A5B4FC" />
+            <GradientStop Offset="1" Color="#CCE8C56E" />
+          </LinearGradientBrush>
+
+          <LinearGradientBrush x:Key="MioRailPillBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#60A5FA" />
+            <GradientStop Offset="0.58" Color="#A5B4FC" />
+            <GradientStop Offset="1" Color="#E8C56E" />
+          </LinearGradientBrush>
+
+          <SolidColorBrush x:Key="MioStarSparkleBrush" Color="#F5DA8A" />
+          <LinearGradientBrush x:Key="MioToastDotBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#60A5FA" />
+            <GradientStop Offset="1" Color="#F5DA8A" />
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="MioTextPrimaryBrush" Color="#F1F5FF" />
+          <SolidColorBrush x:Key="MioTextSecondaryBrush" Color="#9FB0CF" />
+          <SolidColorBrush x:Key="MioHaloRingBrush" Color="#4F60A5FA" />
+
+          <RadialGradientBrush x:Key="MioHaloInnerBrush" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#3D4F8CFF" />
+            <GradientStop Offset="0.58" Color="#1FA5B4FC" />
+            <GradientStop Offset="1" Color="#000B1224" />
+          </RadialGradientBrush>
+
+          <BoxShadows x:Key="MioCardShadow">0 8 28 0 #5C040814, 0 0 1 0 #3660A5FA</BoxShadows>
+          <BoxShadows x:Key="MioPopupShadow">0 18 42 0 #A6020510, 0 0 18 0 #2E60A5FA</BoxShadows>
+          <BoxShadows x:Key="MioHeroShadow">0 20 48 0 #8F040814, 0 0 26 0 #2B4F8CFF</BoxShadows>
+          <BoxShadows x:Key="MioInputFocusShadow">0 0 0 2 #3860A5FA, 0 0 10 0 #3BE8C56E</BoxShadows>
+          <x:Double x:Key="MioFiligreeOpacity">0.72</x:Double>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Scoped exclusively under .gorgeous so toggling back to Fluent is 100% pristine -->
+  <Style Selector="Window.gorgeous">
+    <Setter Property="Background" Value="{DynamicResource MioWindowBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MioTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Frosted Glass Card Surface -->
+  <Style Selector=".gorgeous Border.mio-glass-card">
+    <Setter Property="Background" Value="{DynamicResource MioGlassCardBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioCardShadow}" />
+  </Style>
+
+  <!-- Floating In-Window Menus (Account Menu, More Actions) -->
+  <Style Selector=".gorgeous Border.menu-popup-card">
+    <Setter Property="Background" Value="{DynamicResource MioGlassCardBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioPopupShadow}" />
+  </Style>
+  <Style Selector=".gorgeous Button.menu-row-btn:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MioGoldSoftBrush}" />
+  </Style>
+
+  <!-- Starlight Mio Crystal Glass Toast Banner -->
+  <Style Selector=".gorgeous Border.toast-banner">
+    <Setter Property="Background" Value="{DynamicResource MioGlassCardBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioPopupShadow}" />
+  </Style>
+  <Style Selector=".gorgeous Border.toast-banner Ellipse.toast-dot">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Fill" Value="{DynamicResource MioToastDotBrush}" />
+  </Style>
+  <Style Selector=".gorgeous Border.toast-banner Path.toast-sparkle">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".gorgeous Border.toast-banner TextBlock.toast-text">
+    <Setter Property="Foreground" Value="{DynamicResource MioTextPrimaryBrush}" />
+  </Style>
+
+  <!-- Gorgeous Drawers, Modals & ScrollBar Skin -->
+  <Style Selector=".gorgeous Border.mio-editor-drawer">
+    <Setter Property="Background" Value="{DynamicResource MioGlassCardBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioPopupShadow}" />
+  </Style>
+  <Style Selector=".gorgeous Border.mio-modal-card">
+    <Setter Property="Background" Value="{DynamicResource MioGlassCardBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioPopupShadow}" />
+  </Style>
+  <Style Selector=".gorgeous Border.mio-modal-footer">
+    <Setter Property="Background" Value="{DynamicResource MioGlassSubtleBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector=".gorgeous ScrollBar:vertical /template/ Thumb.mio-scroll-thumb, .gorgeous ScrollBar:horizontal /template/ Thumb.mio-scroll-thumb-h">
+    <Setter Property="Background" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="Opacity" Value="0.72" />
+  </Style>
+  <Style Selector=".gorgeous ScrollBar:vertical:pointerover /template/ Thumb.mio-scroll-thumb, .gorgeous ScrollBar:horizontal:pointerover /template/ Thumb.mio-scroll-thumb-h">
+    <Setter Property="Background" Value="{DynamicResource MioRailPillBrush}" />
+    <Setter Property="Opacity" Value="0.96" />
+  </Style>
+
+  <!-- Featured Holographic Star-Key Card (TOTP / Password Generator Output) -->
+  <Style Selector=".gorgeous Border.mio-holo-card">
+    <Setter Property="Background" Value="{DynamicResource MioHoloGlowBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1.25" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioCardShadow}" />
+  </Style>
+
+  <!-- Specular 1px Top Refraction Edge -->
+  <Style Selector=".gorgeous Border.mio-specular-edge">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource MioGlassHighlightEdgeBrush}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Silky Gem-Blue to Ice-Cyan Gradient Primary Button -->
+  <Style Selector=".gorgeous Button.mio-btn-primary">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource MioAccentGradientBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#66FFFFFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MioAccentGradientBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#66FFFFFF" />
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MioAccentGradientHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#99FFF1B8" />
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MioAccentGradientPressedBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="#55FFFFFF" />
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary:pointerover PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector=".gorgeous Button.mio-btn-primary:pressed PathIcon">
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- Luminous Ice-Blue to Champagne-Gold Rail Indicator -->
+  <Style Selector=".gorgeous Border.mio-rail-pill">
+    <Setter Property="Width" Value="3.5" />
+    <Setter Property="CornerRadius" Value="99" />
+    <Setter Property="Background" Value="{DynamicResource MioRailPillBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Gorgeous Input with Dual Ice-Blue + Champagne-Gold Focus Glow -->
+  <Style Selector=".gorgeous TextBox.mio-input">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="11,7" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource MioInputBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource MioTextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioGlassBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector=".gorgeous TextBox.mio-input:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource MioInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+  </Style>
+  <Style Selector=".gorgeous TextBox.mio-input:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource MioInputBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource MioHoloBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="BoxShadow" Value="{DynamicResource MioInputFocusShadow}" />
+  </Style>
+
+  <!-- Gentle Micro-Animations (Gated by both .gorgeous and .mio-anim) -->
+  <Style Selector=".gorgeous.mio-anim Control.mio-float, .gorgeous .mio-anim Control.mio-float">
+    <Setter Property="RenderTransform">
+      <TranslateTransform Y="0" />
+    </Setter>
+    <Style.Animations>
+      <Animation Duration="0:0:4.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="TranslateTransform.Y" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="50%">
+          <Setter Property="TranslateTransform.Y" Value="-4" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="TranslateTransform.Y" Value="0" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector=".gorgeous.mio-anim Control.mio-twinkle, .gorgeous .mio-anim Control.mio-twinkle">
+    <Style.Animations>
+      <Animation Duration="0:0:3.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0.38" />
+        </KeyFrame>
+        <KeyFrame Cue="50%">
+          <Setter Property="Opacity" Value="0.96" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="0.38" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector=".gorgeous.mio-anim Control.mio-twinkle-slow, .gorgeous .mio-anim Control.mio-twinkle-slow">
+    <Style.Animations>
+      <Animation Duration="0:0:3.2" Delay="0:0:1.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0.38" />
+        </KeyFrame>
+        <KeyFrame Cue="50%">
+          <Setter Property="Opacity" Value="0.96" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="0.38" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+</Styles>

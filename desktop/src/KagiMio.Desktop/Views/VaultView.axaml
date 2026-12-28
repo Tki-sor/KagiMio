@@ -1,0 +1,2372 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KagiMio.Desktop.ViewModels"
+             xmlns:models="using:KagiMio.Desktop.Models"
+             xmlns:ctrl="using:KagiMio.Desktop.Controls"
+             x:Class="KagiMio.Desktop.Views.VaultView"
+             x:DataType="vm:VaultViewModel"
+             x:Name="VaultRoot">
+  <Panel>
+    <!-- Main 3-Column Vault Workspace: 224px Directory Tree | 300px Items List | * Detail -->
+    <Grid ColumnDefinitions="224,300,*">
+      <!-- Column 1: 224px Directory Tree Sidebar (Floating Glass HUD in Launcher Astral mode!) -->
+      <Panel Grid.Column="0">
+        <Border Classes="launcher-hud-shell"
+                Margin="8,6,4,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IsLauncherMode}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+        <Border Classes="mio-chrome-sidebar">
+          <Border.Styles>
+            <Style Selector="Window.launcher Border.mio-chrome-sidebar">
+              <Setter Property="Margin" Value="8,6,4,10" />
+            </Style>
+          </Border.Styles>
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled"
+                        AllowAutoHide="False">
+            <StackPanel Margin="8,10,8,14" Spacing="2">
+              <!-- SECTION 1: Overview -->
+              <Button Classes="nav-row-btn"
+                      Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.All}}"
+                      Command="{Binding SelectCategoryCommand}"
+                      CommandParameter="{x:Static models:VaultFilterCategory.All}">
+                <Grid>
+                  <Border Classes="accent-pill" Margin="0,7"
+                          IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.All}}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,10,0">
+                    <PathIcon Data="{StaticResource IconAll}" Width="14" Height="14" Margin="0,0,9,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catAll]}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding AllCount}" VerticalAlignment="Center" FontSize="11.5" />
+                  </Grid>
+                </Grid>
+              </Button>
+
+              <Button Classes="nav-row-btn"
+                      Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Favorites}}"
+                      Command="{Binding SelectCategoryCommand}"
+                      CommandParameter="{x:Static models:VaultFilterCategory.Favorites}">
+                <Grid>
+                  <Border Classes="accent-pill" Margin="0,7"
+                          IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Favorites}}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,10,0">
+                    <PathIcon Data="{StaticResource IconStar}" Width="14" Height="14" Margin="0,0,9,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catFav]}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding FavoritesCount}" VerticalAlignment="Center" FontSize="11.5" />
+                  </Grid>
+                </Grid>
+              </Button>
+
+              <!-- Collapsible Filter by Type (Includes Personal & Shared) -->
+              <Button Classes="tree-section-toggle"
+                      Margin="0,2,0,0"
+                      Command="{Binding ToggleTypeFiltersCommand}"
+                      ToolTip.Tip="{Binding Loc[vault.secTypesTip]}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Panel Grid.Column="0" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconChevDown}" Width="10" Height="10" IsVisible="{Binding IsTypeFiltersExpanded}" />
+                    <PathIcon Data="{StaticResource IconChevRight}" Width="10" Height="10" IsVisible="{Binding IsTypeFiltersExpanded, Converter={StaticResource BoolNotConverter}}" />
+                  </Panel>
+                  <TextBlock Grid.Column="1" Classes="tree-section-label" Text="{Binding Loc[vault.secTypes]}" />
+                </Grid>
+              </Button>
+
+              <StackPanel Spacing="1" Margin="8,0,0,2" IsVisible="{Binding IsTypeFiltersExpanded}">
+                <Button Classes="nav-row-btn" Height="31"
+                        Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Login}}"
+                        Command="{Binding SelectCategoryCommand}"
+                        CommandParameter="{x:Static models:VaultFilterCategory.Login}">
+                  <Grid>
+                    <Border Classes="accent-pill" Margin="0,6"
+                            IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Login}}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0,10,0">
+                      <PathIcon Data="{StaticResource IconLogin}" Width="13.5" Height="13.5" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catLogin]}" VerticalAlignment="Center" FontSize="12.5" />
+                      <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding LoginCount}" VerticalAlignment="Center" FontSize="11" />
+                    </Grid>
+                  </Grid>
+                </Button>
+
+                <Button Classes="nav-row-btn" Height="31"
+                        Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Card}}"
+                        Command="{Binding SelectCategoryCommand}"
+                        CommandParameter="{x:Static models:VaultFilterCategory.Card}">
+                  <Grid>
+                    <Border Classes="accent-pill" Margin="0,6"
+                            IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Card}}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0,10,0">
+                      <PathIcon Data="{StaticResource IconCard}" Width="13.5" Height="13.5" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catCard]}" VerticalAlignment="Center" FontSize="12.5" />
+                      <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding CardCount}" VerticalAlignment="Center" FontSize="11" />
+                    </Grid>
+                  </Grid>
+                </Button>
+
+                <Button Classes="nav-row-btn" Height="31"
+                        Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Note}}"
+                        Command="{Binding SelectCategoryCommand}"
+                        CommandParameter="{x:Static models:VaultFilterCategory.Note}">
+                  <Grid>
+                    <Border Classes="accent-pill" Margin="0,6"
+                            IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Note}}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0,10,0">
+                      <PathIcon Data="{StaticResource IconNote}" Width="13.5" Height="13.5" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catNote]}" VerticalAlignment="Center" FontSize="12.5" />
+                      <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding NoteCount}" VerticalAlignment="Center" FontSize="11" />
+                    </Grid>
+                  </Grid>
+                </Button>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,6" />
+
+              <!-- SECTION 2: My Space (Personal Vault + Unassigned + Nested Personal Folders) -->
+              <Grid ColumnDefinitions="*,Auto" Margin="8,2,4,2">
+                <TextBlock Grid.Column="0" Classes="tree-section-label" Text="{Binding Loc[vault.secPersonal]}" />
+                <Button Grid.Column="1"
+                        Classes="tree-mini-btn"
+                        Command="{Binding OpenCreateFolderDialogCommand}"
+                        ToolTip.Tip="{Binding Loc[vault.newFolderTip]}">
+                  <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                </Button>
+              </Grid>
+
+              <Button Classes="nav-row-btn" Height="32"
+                      Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.PersonalVault}}"
+                      Command="{Binding SelectCategoryCommand}"
+                      CommandParameter="{x:Static models:VaultFilterCategory.PersonalVault}">
+                <Grid>
+                  <Border Classes="accent-pill" Margin="0,6"
+                          IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.PersonalVault}}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,10,0">
+                    <PathIcon Data="{StaticResource IconVault}" Width="14" Height="14" Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catPersonal]}" VerticalAlignment="Center" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding PersonalCount}" VerticalAlignment="Center" FontSize="11" />
+                  </Grid>
+                </Grid>
+              </Button>
+
+              <Button Classes="nav-row-btn" Height="32"
+                      Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.UnassignedFolder}}"
+                      Command="{Binding SelectCategoryCommand}"
+                      CommandParameter="{x:Static models:VaultFilterCategory.UnassignedFolder}">
+                <Grid>
+                  <Border Classes="accent-pill" Margin="0,6"
+                          IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.UnassignedFolder}}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,10,0">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="14" Height="14" Margin="0,0,8,0" Opacity="0.72" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catUnassigned]}" VerticalAlignment="Center" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding UnassignedCount}" VerticalAlignment="Center" FontSize="11" />
+                  </Grid>
+                </Grid>
+              </Button>
+
+              <!-- Personal Folder Nested Tree -->
+              <ItemsControl ItemsSource="{Binding VisibleFolderNodes}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="1" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:VaultFolderTreeNode">
+                    <Border Classes="tree-row-host"
+                            Classes.active="{Binding IsSelected}"
+                            PointerPressed="OnFolderRowPointerPressed"
+                            Tag="{Binding}">
+                      <Grid>
+                        <Border Classes="accent-pill" Margin="0,6" IsVisible="{Binding IsSelected}" />
+                        <Grid Margin="{Binding IndentMargin}" ColumnDefinitions="Auto,*,Auto,Auto">
+                          <!-- Expand / Collapse Chevron -->
+                          <Panel Grid.Column="0" Width="18" Margin="4,0,2,0" VerticalAlignment="Center">
+                            <Button Classes="tree-chevron-btn"
+                                    IsVisible="{Binding HasChildren}"
+                                    Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).ToggleFolderExpandCommand}"
+                                    CommandParameter="{Binding}">
+                              <Panel>
+                                <PathIcon Data="{StaticResource IconChevDown}" Width="9" Height="9" IsVisible="{Binding IsExpanded}" />
+                                <PathIcon Data="{StaticResource IconChevRight}" Width="9" Height="9" IsVisible="{Binding IsExpanded, Converter={StaticResource BoolNotConverter}}" />
+                              </Panel>
+                            </Button>
+                          </Panel>
+
+                          <!-- Select Folder -->
+                          <Button Grid.Column="1"
+                                  Classes="tree-row-select-btn"
+                                  Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).SelectFolderNodeCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{Binding FullPath}">
+                            <Grid ColumnDefinitions="Auto,*">
+                              <PathIcon Grid.Column="0" Data="{StaticResource IconFolder}" Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                          </Button>
+
+                          <!-- Count -->
+                          <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding ItemCount}" FontSize="11" VerticalAlignment="Center" Margin="4,0,2,0" />
+
+                          <!-- Context Actions '...' -->
+                          <Button Grid.Column="3"
+                                  Classes="tree-mini-btn tree-row-more-btn"
+                                  Margin="0,0,3,0"
+                                  Click="OnFolderMoreClicked"
+                                  Tag="{Binding}"
+                                  ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[common.more]}">
+                            <PathIcon Data="{StaticResource IconMore}" Width="12" Height="12" />
+                          </Button>
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Text="{Binding Loc[vault.noFoldersHint]}"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource TextTertiaryBrush}"
+                         Margin="12,3,8,4"
+                         TextWrapping="Wrap"
+                         IsVisible="{Binding HasFolders, Converter={StaticResource BoolNotConverter}}" />
+
+              <!-- SECTION 3: Shared Spaces (Per-Organization Collapsible Nested Trees) -->
+              <StackPanel Spacing="2" IsVisible="{Binding HasOrganizations}">
+                <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,6" />
+                <Grid ColumnDefinitions="*,Auto" Margin="8,2,4,2">
+                  <TextBlock Grid.Column="0" Classes="tree-section-label" Text="{Binding Loc[vault.secShared]}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1"
+                          Classes="tree-section-all-btn"
+                          Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Shared}}"
+                          Command="{Binding SelectCategoryCommand}"
+                          CommandParameter="{x:Static models:VaultFilterCategory.Shared}"
+                          ToolTip.Tip="{Binding Loc[vault.allSharedTip]}">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                      <TextBlock Text="{Binding Loc[vault.allSharedLabel]}" FontSize="10.5" VerticalAlignment="Center" />
+                      <TextBlock Classes="nav-count" Text="{Binding SharedCount}" FontSize="10.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding OrganizationGroups}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:VaultOrganizationGroupNode">
+                      <StackPanel Spacing="1">
+                        <!-- Organization Header Row -->
+                        <Border Classes="tree-row-host" Classes.active="{Binding IsSelected}">
+                          <Grid>
+                            <Border Classes="accent-pill" Margin="0,6" IsVisible="{Binding IsSelected}" />
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                              <Button Grid.Column="0"
+                                      Classes="tree-chevron-btn"
+                                      Margin="4,0,2,0"
+                                      Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).ToggleOrganizationExpandCommand}"
+                                      CommandParameter="{Binding}">
+                                <Panel>
+                                  <PathIcon Data="{StaticResource IconChevDown}" Width="9.5" Height="9.5" IsVisible="{Binding IsExpanded}" />
+                                  <PathIcon Data="{StaticResource IconChevRight}" Width="9.5" Height="9.5" IsVisible="{Binding IsExpanded, Converter={StaticResource BoolNotConverter}}" />
+                                </Panel>
+                              </Button>
+
+                              <Button Grid.Column="1"
+                                      Classes="tree-row-select-btn"
+                                      Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).SelectOrganizationGroupCommand}"
+                                      CommandParameter="{Binding}"
+                                      ToolTip.Tip="{Binding Name}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <PathIcon Grid.Column="0" Data="{StaticResource IconOrg}" Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                              </Button>
+
+                              <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding ItemCount}" FontSize="11" VerticalAlignment="Center" Margin="4,0,2,0" />
+
+                              <Button Grid.Column="3"
+                                      Classes="tree-mini-btn"
+                                      Margin="0,0,3,0"
+                                      IsVisible="{Binding CanCreateCollections}"
+                                      Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).OpenCreateCollectionForOrgCommand}"
+                                      CommandParameter="{Binding}"
+                                      ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.newSharedFolderTip]}">
+                                <PathIcon Data="{StaticResource IconPlus}" Width="10.5" Height="10.5" />
+                              </Button>
+                            </Grid>
+                          </Grid>
+                        </Border>
+
+                        <!-- Organization Nested Shared Folders -->
+                        <ItemsControl ItemsSource="{Binding VisibleCollections}" Margin="6,0,0,0">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <StackPanel Spacing="1" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:VaultCollectionTreeNode">
+                              <Border Classes="tree-row-host"
+                                      Classes.active="{Binding IsSelected}"
+                                      PointerPressed="OnCollectionRowPointerPressed"
+                                      Tag="{Binding}">
+                                <Grid>
+                                  <Border Classes="accent-pill" Margin="0,6" IsVisible="{Binding IsSelected}" />
+                                  <Grid Margin="{Binding IndentMargin}" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                                    <Panel Grid.Column="0" Width="18" Margin="2,0,2,0" VerticalAlignment="Center">
+                                      <Button Classes="tree-chevron-btn"
+                                              IsVisible="{Binding HasChildren}"
+                                              Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).ToggleCollectionExpandCommand}"
+                                              CommandParameter="{Binding}">
+                                        <Panel>
+                                          <PathIcon Data="{StaticResource IconChevDown}" Width="9" Height="9" IsVisible="{Binding IsExpanded}" />
+                                          <PathIcon Data="{StaticResource IconChevRight}" Width="9" Height="9" IsVisible="{Binding IsExpanded, Converter={StaticResource BoolNotConverter}}" />
+                                        </Panel>
+                                      </Button>
+                                    </Panel>
+
+                                    <Button Grid.Column="1"
+                                            Classes="tree-row-select-btn"
+                                            Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).SelectCollectionNodeCommand}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip.Tip="{Binding FullPath}">
+                                      <Grid ColumnDefinitions="Auto,*">
+                                        <PathIcon Grid.Column="0" Data="{StaticResource IconSharedFolder}" Width="13.5" Height="13.5" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                      </Grid>
+                                    </Button>
+
+                                    <!-- Understated Permission Micro-Icons -->
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="2,0">
+                                      <PathIcon Data="{StaticResource IconLock}"
+                                                Width="10" Height="10"
+                                                Opacity="0.62"
+                                                Foreground="{DynamicResource TextTertiaryBrush}"
+                                                IsVisible="{Binding ShowReadOnlyIcon}"
+                                                ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.readOnlyBadge]}" />
+                                      <PathIcon Data="{StaticResource IconEyeOff}"
+                                                Width="10" Height="10"
+                                                Opacity="0.62"
+                                                Foreground="{DynamicResource TextTertiaryBrush}"
+                                                IsVisible="{Binding ShowHiddenPasswordIcon}"
+                                                ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.hiddenPwBadge]}" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="3" Classes="nav-count" Text="{Binding ItemCount}" FontSize="11" VerticalAlignment="Center" Margin="3,0,2,0" />
+
+                                    <Button Grid.Column="4"
+                                            Classes="tree-mini-btn tree-row-more-btn"
+                                            Margin="0,0,3,0"
+                                            Click="OnCollectionMoreClicked"
+                                            Tag="{Binding}"
+                                            ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[common.more]}">
+                                      <PathIcon Data="{StaticResource IconMore}" Width="12" Height="12" />
+                                    </Button>
+                                  </Grid>
+                                </Grid>
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="6,6" />
+
+              <!-- SECTION 4: Trash -->
+              <Button Classes="nav-row-btn"
+                      Classes.active="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Trash}}"
+                      Command="{Binding SelectCategoryCommand}"
+                      CommandParameter="{x:Static models:VaultFilterCategory.Trash}">
+                <Grid>
+                  <Border Classes="accent-pill" Margin="0,7"
+                          IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultFilterCategory.Trash}}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,10,0">
+                    <PathIcon Data="{StaticResource IconTrash}" Width="14" Height="14" Margin="0,0,9,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Loc[vault.catTrash]}" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Grid.Column="2" Classes="nav-count" Text="{Binding TrashCount}" VerticalAlignment="Center" FontSize="11.5" />
+                  </Grid>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Panel>
+
+      <!-- Columns 2-3: 300px Search Bar + Item List | * Detail (Seamless Span When Empty!) -->
+      <Grid Grid.Column="1"
+            Grid.ColumnSpan="2"
+            Classes="mio-chrome-content"
+            ColumnDefinitions="300,*"
+            RowDefinitions="Auto,*">
+        <!-- Floating Glass Backdrop Behind Search + List Column (ONLY when items exist in Launcher Mode!) -->
+        <Border Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="0"
+                Classes="launcher-hud-shell"
+                Margin="4,6,4,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding ShowLauncherListPod}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+
+        <!-- Compact Floating Search Capsule Backdrop (when list is empty in Launcher Mode) -->
+        <Border Grid.Row="0"
+                Grid.Column="0"
+                Classes="launcher-hud-shell"
+                CornerRadius="12"
+                Margin="4,6,4,6"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding ShowLauncherSearchCap}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+
+        <!-- Vertical Column Divider (Hidden When Empty) -->
+        <Border Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="0"
+                Width="1"
+                HorizontalAlignment="Right"
+                Background="{DynamicResource DividerBrush}"
+                IsHitTestVisible="False"
+                IsVisible="{Binding HasFilteredItems}" />
+
+        <!-- Search Box + Active Space Breadcrumb (Column 1 Row 0) -->
+        <StackPanel Grid.Row="0" Grid.Column="0">
+          <Border Padding="12,12,12,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox x:Name="VaultSearchBox"
+                       Grid.Column="0"
+                       Margin="0,0,7,0"
+                       Classes="f-input mio-input"
+                       MinHeight="34"
+                       Padding="4,5,4,5"
+                       FontSize="12.5"
+                       Text="{Binding SearchQuery, Mode=TwoWay}"
+                       Watermark="{Binding Loc[vault.searchPh]}">
+                <TextBox.InnerLeftContent>
+                  <PathIcon Data="{StaticResource IconSearch}" Width="13" Height="13"
+                            Margin="9,0,4,0"
+                            Foreground="{DynamicResource TextTertiaryBrush}" />
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                  <Panel Margin="0,0,5,0" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource CardSubtleBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="5,1"
+                            IsHitTestVisible="False"
+                            IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+                      <TextBlock Text="Ctrl+K"
+                                 Classes="mono"
+                                 FontSize="10"
+                                 Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </Border>
+                    <Button Classes="icon-btn"
+                            Width="22" Height="22"
+                            Command="{Binding ClearSearchCommand}"
+                            ToolTip.Tip="{Binding Loc[vault.clearFilter]}"
+                            IsVisible="{Binding SearchQuery, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <PathIcon Data="{StaticResource IconWinClose}" Width="9" Height="9" />
+                    </Button>
+                  </Panel>
+                </TextBox.InnerRightContent>
+              </TextBox>
+
+              <Button Grid.Column="1"
+                      Classes="btn-primary mio-btn-primary"
+                      Width="34" Height="34"
+                      Padding="0"
+                      Command="{Binding OpenNewItemCommand}"
+                      ToolTip.Tip="{Binding Loc[vault.newItem]}">
+                <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- Compact Active Directory Breadcrumb Strip -->
+          <Border Padding="12,5,8,6"
+                  BorderBrush="{DynamicResource DividerBrush}"
+                  BorderThickness="0,1,0,0"
+                  IsVisible="{Binding HasFolderBreadcrumb}">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="0" Margin="0,0,6,0">
+                <TextBlock Text="{Binding ActiveBreadcrumbSubtext}"
+                           FontSize="10.5"
+                           Foreground="{DynamicResource TextTertiaryBrush}" />
+                <TextBlock Text="{Binding ActiveBreadcrumbText}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding ActiveBreadcrumbText}" />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="tree-mini-btn"
+                      Command="{Binding ClearDirectorySelectionCommand}"
+                      ToolTip.Tip="{Binding Loc[vault.clearSpaceFilter]}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="9.5" Height="9.5" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <Border Height="1"
+                  Background="{DynamicResource DividerBrush}"
+                  IsHitTestVisible="False"
+                  IsVisible="{Binding HasFilteredItems}" />
+        </StackPanel>
+
+        <!-- Virtualized 54px Two-Line Items List -->
+        <ListBox Grid.Row="1"
+                 Grid.Column="0"
+                 Classes="vault-virtual-list"
+                 ItemsSource="{Binding FilteredItems}"
+                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                 SelectionMode="Single"
+                 Padding="8,8,8,8"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.AllowAutoHide="False"
+                 IsVisible="{Binding HasFilteredItems}">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="models:VaultItemModel">
+              <Grid Height="54">
+                <Border Classes="accent-pill vault-row-pill" Margin="2,9,0,9" />
+
+                <Grid ColumnDefinitions="Auto,*" Margin="12,0,10,0" VerticalAlignment="Center">
+                  <!-- 32px Tile -->
+                  <Border Grid.Column="0"
+                          Width="32" Height="32"
+                          Margin="0,0,10,0"
+                          CornerRadius="8"
+                          Background="{DynamicResource TileBgBrush}">
+                    <TextBlock Text="{Binding Initial}"
+                               FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TileTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+
+                  <!-- Two-Line Info -->
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Margin="0,0,5,0"
+                                 FontSize="13" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 TextTrimming="CharacterEllipsis">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{StaticResource LocalizedItemNameMultiConverter}">
+                            <Binding />
+                            <Binding Path="$parent[UserControl].((vm:VaultViewModel)DataContext).Loc.CurrentLanguage" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <PathIcon Data="{StaticResource IconSharedFolder}"
+                                  Width="11" Height="11"
+                                  Foreground="{DynamicResource TextTertiaryBrush}"
+                                  Opacity="0.72"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding IsShared}" />
+                        <PathIcon Data="{StaticResource IconStarFilled}"
+                                  Width="11" Height="11"
+                                  Foreground="{DynamicResource StarBrush}"
+                                  Opacity="0.82"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding IsFavorite}" />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding Subtitle}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Centered Empty State (Pure Fluent & Soft Anime Modes ONLY) -->
+        <StackPanel Grid.Row="1"
+                    Grid.Column="0"
+                    Grid.ColumnSpan="2"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="24,-24,24,24"
+                    Spacing="10"
+                    MaxWidth="360"
+                    IsVisible="{Binding ShowStandardEmptyState}">
+          <ctrl:MioStatusArt Width="184" Height="184"
+                             ArtworkWidth="136" ArtworkHeight="136"
+                             Source="avares://KagiMio.Desktop/Assets/mio_chibi_empty.png"
+                             ShowDecorations="{Binding ShowGorgeousDecorations}"
+                             EnableAnimations="{Binding EnableMicroAnimations}"
+                             HorizontalAlignment="Center"
+                             IsVisible="{Binding ShowGorgeousEmptyVaultChibi}" />
+
+          <ctrl:MioStatusArt Width="184" Height="184"
+                             ArtworkWidth="136" ArtworkHeight="136"
+                             Source="avares://KagiMio.Desktop/Assets/mio_chibi_trash.png"
+                             ShowDecorations="{Binding ShowGorgeousDecorations}"
+                             EnableAnimations="{Binding EnableMicroAnimations}"
+                             HorizontalAlignment="Center"
+                             IsVisible="{Binding ShowGorgeousEmptyTrashChibi}" />
+
+          <ctrl:MioStatusArt Width="184" Height="184"
+                             ArtworkWidth="136" ArtworkHeight="136"
+                             Source="avares://KagiMio.Desktop/Assets/mio_chibi_empty.png"
+                             ShowDecorations="{Binding ShowGorgeousDecorations}"
+                             EnableAnimations="{Binding EnableMicroAnimations}"
+                             HorizontalAlignment="Center"
+                             IsVisible="{Binding ShowGorgeousSearchEmptyChibi}" />
+
+          <Image Source="avares://KagiMio.Desktop/Assets/mio_empty.png"
+                 Width="128" Height="128"
+                 Stretch="Uniform"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 HorizontalAlignment="Center"
+                 IsVisible="{Binding ShowFluentEmptyMascot}" />
+
+          <Border Width="52" Height="52"
+                  CornerRadius="12"
+                  Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center"
+                  IsVisible="{Binding ShowEmptyFallbackIcon}">
+            <Panel>
+              <PathIcon Data="{StaticResource IconSearch}" Width="22" Height="22"
+                        Foreground="{DynamicResource AccentBrush}"
+                        IsVisible="{Binding IsSearchActive}" />
+              <PathIcon Data="{StaticResource IconTrash}" Width="22" Height="22"
+                        Foreground="{DynamicResource AccentBrush}"
+                        IsVisible="{Binding ShowEmptyTrashIcon}" />
+              <PathIcon Data="{StaticResource IconVault}" Width="22" Height="22"
+                        Foreground="{DynamicResource AccentBrush}"
+                        IsVisible="{Binding ShowEmptyVaultIcon}" />
+            </Panel>
+          </Border>
+
+          <TextBlock HorizontalAlignment="Center"
+                     FontSize="15.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"
+                     Text="{Binding EmptyStateTitle}" />
+
+          <TextBlock HorizontalAlignment="Center"
+                     TextAlignment="Center"
+                     TextWrapping="Wrap"
+                     FontSize="12.5"
+                     Foreground="{DynamicResource TextTertiaryBrush}"
+                     Text="{Binding EmptyStateSubtitle}" />
+
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" Margin="0,6,0,0">
+            <Button Classes="btn-secondary"
+                    Content="{Binding Loc[vault.clearFilter]}"
+                    Command="{Binding ClearSearchCommand}"
+                    IsVisible="{Binding ShowSearchEmptyState}" />
+            <Button Classes="btn-primary mio-btn-primary"
+                    Command="{Binding OpenNewItemCommand}"
+                    IsVisible="{Binding ShowEmptyNewItemButton}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
+                <TextBlock Text="{Binding Loc[vault.newItem]}" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- LAUNCHER ASTRAL OPEN-STAGE EMPTY STATE -->
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="4,0,24,20"
+                MaxWidth="360"
+                Classes="launcher-holo-shell"
+                ClipToBounds="True"
+                IsVisible="{Binding ShowLauncherEmptyHud}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherCardTintOpacity}"
+                    IsHitTestVisible="False" />
+            <Border Classes="launcher-specular-edge" />
+            <ctrl:MioCornerFiligree CornerSize="16" CornerMargin="4"
+                                    ShowSparkles="True"
+                                    Opacity="0.65"
+                                    IsVisible="{Binding ShowLauncherDecorations}" />
+            <StackPanel Margin="20,16,20,16" Spacing="9">
+              <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                <Path Classes="mio-twinkle"
+                      Data="{StaticResource IconSparkle}"
+                      Fill="{DynamicResource LauncherSparkleBrush}"
+                      Width="12" Height="12" Stretch="Uniform"
+                      IsHitTestVisible="False"
+                      IsVisible="{Binding ShowLauncherDecorations}" />
+                <TextBlock FontSize="15" FontWeight="SemiBold"
+                           Foreground="{DynamicResource LauncherTextPrimaryBrush}"
+                           Text="{Binding EmptyStateTitle}" />
+              </StackPanel>
+              <TextBlock FontSize="12.5"
+                         LineHeight="18"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource LauncherTextSecondaryBrush}"
+                         Text="{Binding EmptyStateSubtitle}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                <Button Classes="btn-secondary"
+                        Content="{Binding Loc[vault.clearFilter]}"
+                        Command="{Binding ClearSearchCommand}"
+                        IsVisible="{Binding ShowSearchEmptyState}" />
+                <Panel ClipToBounds="True" IsVisible="{Binding ShowEmptyNewItemButton}">
+                  <Button Classes="btn-primary"
+                          Height="34" Padding="14,0"
+                          Command="{Binding OpenNewItemCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconPlus}" Width="12" Height="12" />
+                      <TextBlock Text="{Binding Loc[vault.newItem]}" />
+                    </StackPanel>
+                  </Button>
+                  <Border Classes="launcher-shimmer-bar" CornerRadius="10" />
+                </Panel>
+              </StackPanel>
+            </StackPanel>
+          </Panel>
+        </Border>
+
+        <!-- Detail Pane Idle State -->
+        <StackPanel Grid.Row="0"
+                    Grid.RowSpan="2"
+                    Grid.Column="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    IsVisible="{Binding ShowGorgeousDetailIdle}">
+          <ctrl:MioStatusArt Width="196" Height="196"
+                             ArtworkWidth="148" ArtworkHeight="148"
+                             Source="avares://KagiMio.Desktop/Assets/mio_chibi_idle.png"
+                             ShowDecorations="{Binding ShowGorgeousDecorations}"
+                             EnableAnimations="{Binding EnableMicroAnimations}"
+                             HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Selected Item Detail Translucent Pod (Launcher Mode) -->
+        <Border Grid.Row="0"
+                Grid.RowSpan="2"
+                Grid.Column="1"
+                Margin="6,6,12,10"
+                Classes="launcher-hud-shell"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding ShowLauncherDetailPod}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherCardTintOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+
+        <!-- Selected Item Detail ScrollViewer -->
+        <ScrollViewer x:Name="DetailPaneScroll"
+                      Grid.Row="0"
+                      Grid.RowSpan="2"
+                      Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto"
+                      AllowAutoHide="False"
+                      IsVisible="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border MaxWidth="720" Padding="30,24,30,36" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="12">
+              <!-- Header Card -->
+              <Border Classes="mio-glass-card" ClipToBounds="True">
+                <Panel>
+                  <Border Classes="mio-specular-edge" IsVisible="{Binding IsGorgeousMode}" />
+                  <ctrl:MioCornerFiligree CornerSize="14" CornerMargin="3"
+                                          ShowSparkles="False"
+                                          IsVisible="{Binding ShowGorgeousDecorations}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,12">
+                    <Border Grid.Column="0"
+                            Width="44" Height="44"
+                            Margin="0,0,14,0"
+                            CornerRadius="10"
+                            Background="{DynamicResource TileBgBrush}">
+                      <TextBlock Text="{Binding SelectedItem.Initial}"
+                                 FontSize="16" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TileTextBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock FontSize="18" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 TextTrimming="CharacterEllipsis">
+                        <TextBlock.Text>
+                          <MultiBinding Converter="{StaticResource LocalizedItemNameMultiConverter}">
+                            <Binding Path="SelectedItem" />
+                            <Binding Path="Loc.CurrentLanguage" />
+                          </MultiBinding>
+                        </TextBlock.Text>
+                      </TextBlock>
+                      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}">
+                          <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource VaultCategoryLabelMultiConverter}">
+                              <Binding Path="SelectedItem.Category" />
+                              <Binding Path="Loc.CurrentLanguage" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                    IsVisible="{Binding IsSelectedItemReadOnly}">
+                          <PathIcon Data="{StaticResource IconLock}" Width="11" Height="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          <TextBlock Text="{Binding Loc[perm.readOnlyBadge]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                    IsVisible="{Binding IsSelectedPasswordHidden}">
+                          <PathIcon Data="{StaticResource IconEyeOff}" Width="11" Height="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          <TextBlock Text="{Binding Loc[perm.hiddenPwBadge]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="btn-secondary" Height="32" Padding="12,0"
+                              Command="{Binding OpenEditItemCommand}"
+                              IsVisible="{Binding CanEditSelectedItem}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <PathIcon Data="{StaticResource IconEdit}" Width="13" Height="13" />
+                          <TextBlock Text="{Binding Loc[common.edit]}" />
+                        </StackPanel>
+                      </Button>
+
+                      <Button Classes="btn-primary mio-btn-primary" Height="32" Padding="12,0"
+                              Content="{Binding Loc[vault.restoreItem]}"
+                              Command="{Binding RestoreItemCommand}"
+                              IsVisible="{Binding CanRestoreOrDeleteSelectedTrashedItem}" />
+
+                      <Button Classes="btn-secondary" Height="32" Padding="12,0"
+                              Foreground="{DynamicResource DangerBrush}"
+                              Content="{Binding Loc[vault.deletePerm]}"
+                              Command="{Binding DeletePermanentlyCommand}"
+                              IsVisible="{Binding CanRestoreOrDeleteSelectedTrashedItem}" />
+
+                      <Button Classes="icon-btn"
+                              Command="{Binding ToggleFavoriteCommand}"
+                              ToolTip.Tip="{Binding Loc[vault.favorite]}"
+                              IsVisible="{Binding CanEditSelectedItem}">
+                        <Panel>
+                          <PathIcon Data="{StaticResource IconStarFilled}" Width="15" Height="15"
+                                    Foreground="{DynamicResource StarBrush}"
+                                    IsVisible="{Binding SelectedItem.IsFavorite}" />
+                          <PathIcon Data="{StaticResource IconStar}" Width="15" Height="15"
+                                    IsVisible="{Binding SelectedItem.IsFavorite, Converter={StaticResource BoolNotConverter}}" />
+                        </Panel>
+                      </Button>
+
+                      <Button x:Name="MoreActionsButton"
+                              Classes="icon-btn"
+                              Click="OnMoreActionsClicked"
+                              ToolTip.Tip="{Binding Loc[common.more]}">
+                        <PathIcon Data="{StaticResource IconMore}" Width="15" Height="15" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Panel>
+              </Border>
+
+              <!-- Understated Permission Notices -->
+              <Border Classes="perm-notice-box" IsVisible="{Binding IsSelectedItemReadOnly}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Grid.Column="0" Data="{StaticResource IconLock}" Width="13.5" Height="13.5"
+                            Margin="0,1,9,0" VerticalAlignment="Top"
+                            Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Loc[perm.readOnlyNotice]}"
+                             FontSize="12" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+              </Border>
+
+              <Border Classes="perm-notice-box" IsVisible="{Binding IsSelectedPasswordHidden}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Grid.Column="0" Data="{StaticResource IconEyeOff}" Width="13.5" Height="13.5"
+                            Margin="0,1,9,0" VerticalAlignment="Top"
+                            Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Loc[perm.hiddenPwNotice]}"
+                             FontSize="12" TextWrapping="Wrap"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Grid>
+              </Border>
+
+              <!-- Ornamental Sparkle Divider in Gorgeous Mode -->
+              <ctrl:MioSparkleDivider SparkleSize="10"
+                                      Margin="8,-2,8,-2"
+                                      IsVisible="{Binding ShowGorgeousDecorations}" />
+
+              <!-- Primary Credentials Card: Login -->
+              <StackPanel Spacing="12"
+                          IsVisible="{Binding SelectedItem.Category, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Login}}">
+                <Border Classes="f-card mio-glass-card">
+                  <StackPanel>
+                    <!-- Username -->
+                    <Border Padding="16,12" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0" Spacing="2">
+                          <TextBlock Text="{Binding Loc[vault.userLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          <SelectableTextBlock Text="{Binding SelectedItem.Username}" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center"
+                                Click="OnCopyUsernameClicked"
+                                ToolTip.Tip="{Binding Loc[common.copy]}">
+                          <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                    </Border>
+
+                    <!-- Password (Enforces CanViewSelectedPassword Redline) -->
+                    <Border Padding="16,12">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0" Spacing="2">
+                          <TextBlock Text="{Binding Loc[vault.passLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          <SelectableTextBlock Classes="mono" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                               IsVisible="{Binding CanViewSelectedPassword}">
+                            <SelectableTextBlock.Text>
+                              <MultiBinding Converter="{StaticResource PasswordRevealTextMultiConverter}">
+                                <Binding Path="IsPasswordRevealed" />
+                                <Binding Path="RevealedPassword" />
+                              </MultiBinding>
+                            </SelectableTextBlock.Text>
+                          </SelectableTextBlock>
+                          <TextBlock Text="{Binding Loc[perm.hiddenPwPlaceholder]}"
+                                     FontSize="12.5"
+                                     Foreground="{DynamicResource TextTertiaryBrush}"
+                                     IsVisible="{Binding IsSelectedPasswordHidden}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                    IsVisible="{Binding CanViewSelectedPassword}">
+                          <Button Classes="icon-btn"
+                                  Command="{Binding ToggleRevealPasswordCommand}"
+                                  ToolTip.Tip="{Binding Loc[common.toggleVisibility]}">
+                            <Panel>
+                              <PathIcon Data="{StaticResource IconEyeOff}" Width="15" Height="15" IsVisible="{Binding IsPasswordRevealed}" />
+                              <PathIcon Data="{StaticResource IconEye}" Width="15" Height="15" IsVisible="{Binding IsPasswordRevealed, Converter={StaticResource BoolNotConverter}}" />
+                            </Panel>
+                          </Button>
+                          <Button Classes="icon-btn"
+                                  Click="OnCopyPasswordClicked"
+                                  ToolTip.Tip="{Binding Loc[common.copy]}">
+                            <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Dedicated TOTP Star-Key Holographic Card (Strictly hidden when password is hidden!) -->
+                <Border Classes="f-card mio-holo-card"
+                        ClipToBounds="True"
+                        IsVisible="{Binding ShowSelectedItemTotp}">
+                  <Panel>
+                    <Border Classes="mio-specular-edge" IsVisible="{Binding IsGorgeousMode}" />
+                    <ctrl:MioCornerFiligree CornerSize="16" CornerMargin="3"
+                                            ShowSparkles="True"
+                                            IsVisible="{Binding ShowGorgeousDecorations}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="16,12">
+                      <StackPanel Grid.Column="0" Margin="0,0,12,0" Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                          <Path Classes="mio-twinkle"
+                                Data="{StaticResource IconSparkle}"
+                                Fill="{DynamicResource MioStarSparkleBrush}"
+                                Width="9" Height="9"
+                                Stretch="Uniform"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                IsVisible="{Binding ShowGorgeousDecorations}" />
+                          <TextBlock Text="{Binding Loc[vault.totpLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                          <SelectableTextBlock Classes="mono"
+                                               FontSize="17" FontWeight="SemiBold"
+                                               LetterSpacing="1.4"
+                                               Text="{Binding CurrentTotpCode, Converter={StaticResource TotpFormatConverter}}"
+                                               Foreground="{DynamicResource AccentTextBrush}"
+                                               IsVisible="{Binding IsTotpExpiringSoon, Converter={StaticResource BoolNotConverter}}" />
+                          <SelectableTextBlock Classes="mono"
+                                               FontSize="17" FontWeight="Bold"
+                                               LetterSpacing="1.4"
+                                               Text="{Binding CurrentTotpCode, Converter={StaticResource TotpFormatConverter}}"
+                                               Foreground="{DynamicResource TotpUrgentBrush}"
+                                               IsVisible="{Binding IsTotpExpiringSoon}" />
+
+                          <Grid Width="26" Height="26" VerticalAlignment="Center">
+                            <Ellipse Width="24" Height="24" Stroke="{DynamicResource DividerBrush}" StrokeThickness="2.2" />
+                            <Arc Width="24" Height="24"
+                                 StartAngle="-90"
+                                 SweepAngle="{Binding TotpRemainingSeconds, Converter={StaticResource TotpSweepAngleConverter}}"
+                                 Stroke="{DynamicResource AccentBrush}"
+                                 StrokeThickness="2.4"
+                                 StrokeLineCap="Round"
+                                 IsVisible="{Binding IsTotpExpiringSoon, Converter={StaticResource BoolNotConverter}}" />
+                            <Arc Width="24" Height="24"
+                                 StartAngle="-90"
+                                 SweepAngle="{Binding TotpRemainingSeconds, Converter={StaticResource TotpSweepAngleConverter}}"
+                                 Stroke="{DynamicResource TotpUrgentBrush}"
+                                 StrokeThickness="2.4"
+                                 StrokeLineCap="Round"
+                                 IsVisible="{Binding IsTotpExpiringSoon}" />
+                            <TextBlock Text="{Binding TotpRemainingSeconds}"
+                                       FontSize="9.5" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       IsVisible="{Binding IsTotpExpiringSoon, Converter={StaticResource BoolNotConverter}}" />
+                            <TextBlock Text="{Binding TotpRemainingSeconds}"
+                                       FontSize="9.5" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TotpUrgentBrush}"
+                                       IsVisible="{Binding IsTotpExpiringSoon}" />
+                          </Grid>
+                        </StackPanel>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center"
+                              Click="OnCopyTotpClicked"
+                              ToolTip.Tip="{Binding Loc[common.copy]}">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+                  </Panel>
+                </Border>
+              </StackPanel>
+
+              <!-- Primary Credentials Card: Bank Card -->
+              <Border Classes="f-card mio-glass-card"
+                      IsVisible="{Binding SelectedItem.Category, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Card}}">
+                <StackPanel>
+                  <Border Padding="16,12" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.cardHolder]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <SelectableTextBlock Text="{Binding SelectedItem.CardHolder}" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center"
+                              Click="OnCopyCardHolderClicked" ToolTip.Tip="{Binding Loc[common.copy]}">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <Border Padding="16,12" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.cardNumber]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <SelectableTextBlock Classes="mono" Text="{Binding SelectedItem.CardNumber}" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                             IsVisible="{Binding CanViewSelectedPassword}" />
+                        <TextBlock Text="{Binding Loc[perm.hiddenPwPlaceholder]}" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}"
+                                   IsVisible="{Binding IsSelectedPasswordHidden}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center"
+                              Click="OnCopyCardNumberClicked" ToolTip.Tip="{Binding Loc[common.copy]}"
+                              IsVisible="{Binding CanViewSelectedPassword}">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <Border Padding="16,12">
+                    <Grid ColumnDefinitions="*,*">
+                      <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.cardExp]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <SelectableTextBlock Classes="mono" Text="{Binding SelectedItem.CardExpiration}" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      </StackPanel>
+                      <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                          <TextBlock Text="{Binding Loc[vault.cardCvv]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          <SelectableTextBlock Classes="mono" Text="{Binding SelectedItem.CardCvv}" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                               IsVisible="{Binding CanViewSelectedPassword}" />
+                          <TextBlock Text="{Binding Loc[perm.hiddenPwPlaceholder]}" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}"
+                                     IsVisible="{Binding IsSelectedPasswordHidden}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Center"
+                                Click="OnCopyCardCvvClicked" ToolTip.Tip="{Binding Loc[common.copy]}"
+                                IsVisible="{Binding CanViewSelectedPassword}">
+                          <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <!-- Ownership Space & Personal Folder Card -->
+              <Border Classes="f-card mio-glass-card">
+                <StackPanel>
+                  <Border Padding="16,11" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.ownershipLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <PathIcon Data="{StaticResource IconVault}" Width="13" Height="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                                    IsVisible="{Binding IsSelectedItemPersonal}" />
+                          <PathIcon Data="{StaticResource IconSharedFolder}" Width="13" Height="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                                    IsVisible="{Binding IsSelectedItemShared}" />
+                          <TextBlock Text="{Binding SelectedItemOwnershipText}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="btn-link"
+                                Content="{Binding Loc[vault.adjustBtn]}"
+                                Command="{Binding OpenAdjustItemCollectionsWizardCommand}"
+                                IsVisible="{Binding CanAdjustSelectedItemCollections}" />
+                        <Button Classes="btn-link"
+                                Content="{Binding Loc[vault.shareBtn]}"
+                                Command="{Binding OpenShareItemWizardCommand}"
+                                IsVisible="{Binding CanShareSelectedItem}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+
+                  <Border Padding="16,11">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.myFolderLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding SelectedItemFolderText}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="btn-link" VerticalAlignment="Center"
+                              Content="{Binding Loc[vault.setFolderBtn]}"
+                              Command="{Binding OpenOrganizeItemWizardCommand}"
+                              IsVisible="{Binding SelectedItem.IsTrashed, Converter={StaticResource BoolNotConverter}}" />
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <!-- Merged "Associations & Matching" Single Card -->
+              <Border Classes="f-card mio-glass-card"
+                      IsVisible="{Binding SelectedItem.Category, Converter={StaticResource EnumNotEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Note}}">
+                <StackPanel>
+                  <Border Classes="card-head-bar mio-card-head">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Loc[vault.assocCardTitle]}"
+                                 FontSize="12" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextSecondaryBrush}"
+                                 VerticalAlignment="Center" />
+                      <Button Grid.Column="1"
+                              Classes="btn-link"
+                              Command="{Binding OpenAssignAppDialogCommand}"
+                              IsVisible="{Binding SelectedItem.Category, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Login}}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                          <TextBlock Text="{Binding Loc[vault.assignAppBtn]}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+
+                  <StackPanel IsVisible="{Binding SelectedItem.Category, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Login}}">
+                    <Border Padding="16,11"
+                            BorderBrush="{DynamicResource DividerBrush}"
+                            BorderThickness="0,0,0,1"
+                            IsVisible="{Binding !SelectedItemLinkedApps.Count}">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Loc[vault.linkedAppLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <TextBlock Text="{Binding Loc[vault.noLinkedApp]}" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                      </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding SelectedItemLinkedApps}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:DesktopAppRuleModel">
+                          <Border Padding="16,11" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="3">
+                                <TextBlock Text="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.linkedAppLabel]}"
+                                           FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                  <Border Classes="badge-accent">
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource AccentTextBrush}">
+                                      <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource MatchModeLabelMultiConverter}">
+                                          <Binding Path="ProcessMatchMode" />
+                                          <Binding Path="$parent[UserControl].((vm:VaultViewModel)DataContext).Loc.CurrentLanguage" />
+                                        </MultiBinding>
+                                      </TextBlock.Text>
+                                    </TextBlock>
+                                  </Border>
+                                  <Border Classes="badge-soft">
+                                    <TextBlock Text="{Binding ProcessName}" Classes="mono" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                  </Border>
+                                </StackPanel>
+                              </StackPanel>
+
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="btn-link"
+                                        Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).NavigateToAppRuleCommand}"
+                                        CommandParameter="{Binding Id}">
+                                  <StackPanel Orientation="Horizontal" Spacing="3">
+                                    <TextBlock Text="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.viewAutofillRule]}" />
+                                    <PathIcon Data="{StaticResource IconChevRight}" Width="11" Height="11" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="icon-btn"
+                                        Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).UnbindAppFromSelectedItemCommand}"
+                                        CommandParameter="{Binding Id}"
+                                        ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.unlinkAppTip]}">
+                                  <PathIcon Data="{StaticResource IconWinClose}" Width="10" Height="10" />
+                                </Button>
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <ItemsControl ItemsSource="{Binding SelectedItem.UriRules}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:UriRuleModel">
+                        <Border Padding="16,11" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="3">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.urlLabel]}"
+                                           FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                                <Border Classes="badge-soft">
+                                  <TextBlock FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <TextBlock.Text>
+                                      <MultiBinding Converter="{StaticResource MatchModeLabelMultiConverter}">
+                                        <Binding Path="MatchMode" />
+                                        <Binding Path="$parent[UserControl].((vm:VaultViewModel)DataContext).Loc.CurrentLanguage" />
+                                      </MultiBinding>
+                                    </TextBlock.Text>
+                                  </TextBlock>
+                                </Border>
+                              </StackPanel>
+                              <SelectableTextBlock Text="{Binding Pattern}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                              <Button Classes="icon-btn"
+                                      Click="OnCopyUriClicked"
+                                      Tag="{Binding Pattern}"
+                                      ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[common.copy]}">
+                                <PathIcon Data="{StaticResource IconCopy}" Width="14" Height="14" />
+                              </Button>
+                              <Button Classes="icon-btn"
+                                      Click="OnOpenUriClicked"
+                                      Tag="{Binding Pattern}"
+                                      ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[common.openLink]}">
+                                <PathIcon Data="{StaticResource IconExternal}" Width="14" Height="14" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <!-- Notes Card -->
+              <Border Classes="f-card mio-glass-card"
+                      IsVisible="{Binding SelectedItem.Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Margin="16,12" Spacing="4">
+                  <TextBlock Text="{Binding Loc[vault.notesLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <SelectableTextBlock FontSize="13.5" LineHeight="20" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}">
+                    <SelectableTextBlock.Text>
+                      <MultiBinding Converter="{StaticResource LocalizedItemNotesMultiConverter}">
+                        <Binding Path="SelectedItem" />
+                        <Binding Path="Loc.CurrentLanguage" />
+                      </MultiBinding>
+                    </SelectableTextBlock.Text>
+                  </SelectableTextBlock>
+                </StackPanel>
+              </Border>
+
+              <!-- Footer Metadata -->
+              <Grid ColumnDefinitions="*,*" Margin="4,4,4,0">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="{Binding Loc[vault.createdAt]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <TextBlock Text="{Binding SelectedItem.CreatedAt, Converter={StaticResource DateShortConverter}}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                  <TextBlock Text="{Binding Loc[vault.updatedAt]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  <TextBlock Text="{Binding SelectedItem.UpdatedAt, Converter={StaticResource DateShortConverter}}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <!-- In-Window Create / Edit Vault Item Drawer -->
+    <Border x:Name="ItemEditorOverlay"
+            Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsEditorOpen}">
+      <Border x:Name="ItemEditorDrawer"
+              Classes="mio-editor-drawer"
+              Width="440"
+              HorizontalAlignment="Right"
+              ClipToBounds="True">
+        <Panel>
+          <Border Classes="mio-specular-edge"
+                  VerticalAlignment="Top"
+                  IsVisible="{Binding IsGorgeousMode}" />
+          <Border Classes="launcher-specular-edge"
+                  VerticalAlignment="Top"
+                  IsVisible="{Binding IsLauncherMode}" />
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0" Padding="20,14" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           FontSize="15.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Text="{Binding Loc[vault.newItem]}"
+                           IsVisible="{Binding IsCreatingNew}" />
+                <TextBlock Grid.Column="0"
+                           FontSize="15.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Text="{Binding Loc[vault.editItem]}"
+                           IsVisible="{Binding IsCreatingNew, Converter={StaticResource BoolNotConverter}}" />
+                <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CancelEditCommand}">
+                  <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+              <StackPanel Margin="20,16" Spacing="12">
+                <Border Background="{DynamicResource DangerSoftBrush}"
+                        BorderBrush="{DynamicResource DangerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="10,7"
+                        IsVisible="{Binding EditorErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{Binding EditorErrorMessage}" FontSize="12" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- Item Type -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[vault.typeLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding IsCreatingNew}"
+                            SelectedIndex="{Binding DraftCategory, Mode=TwoWay, Converter={StaticResource VaultItemCategoryIndexConverter}}">
+                    <ComboBoxItem Content="{Binding Loc[vault.catLogin]}" />
+                    <ComboBoxItem Content="{Binding Loc[vault.catCard]}" />
+                    <ComboBoxItem Content="{Binding Loc[vault.catNote]}" />
+                  </ComboBox>
+                </StackPanel>
+
+                <!-- Save to Space (Create Mode when Organizations Exist) -->
+                <StackPanel Spacing="4" IsVisible="{Binding ShowDraftOrgPicker}">
+                  <TextBlock Text="{Binding Loc[vault.targetSpaceLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding DraftOrganizationOptions}"
+                            SelectedItem="{Binding SelectedDraftOrganization, Mode=TwoWay}" />
+                </StackPanel>
+
+                <!-- Shared Folders Checklist (Create in Org or Edit Org Item) -->
+                <StackPanel Spacing="5" IsVisible="{Binding ShowDraftCollectionSelector}">
+                  <TextBlock Text="{Binding Loc[vault.targetSharedFoldersLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Text="{Binding Loc[vault.editorNoWritableCollections]}"
+                             FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"
+                             IsVisible="{Binding !DraftCollectionChoices.Count}" />
+                  <ItemsControl ItemsSource="{Binding DraftCollectionChoices}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CollectionCheckItem">
+                        <Border Background="{DynamicResource CardSubtleBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="9,6">
+                          <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Grid.Column="0" Text="{Binding FullPath}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Text="{Binding PermissionLabel}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="8,0,0,0" />
+                            </Grid>
+                          </CheckBox>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- Personal Folder Picker -->
+                <StackPanel Spacing="4" IsVisible="{Binding DraftFolderOptions.Count}">
+                  <TextBlock Text="{Binding Loc[vault.myFolderLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding DraftFolderOptions}"
+                            SelectedItem="{Binding SelectedDraftFolder, Mode=TwoWay}" />
+                </StackPanel>
+
+                <!-- Name -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[vault.nameLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input" Text="{Binding DraftName, Mode=TwoWay}" Watermark="{Binding Loc[vault.namePh]}" />
+                </StackPanel>
+
+                <!-- Favorite Switch -->
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[vault.favorite]}" FontSize="13" VerticalAlignment="Center" />
+                  <ToggleSwitch Grid.Column="1" Classes="f-switch" IsChecked="{Binding DraftIsFavorite, Mode=TwoWay}" />
+                </Grid>
+
+                <!-- Login Specific Fields -->
+                <StackPanel Spacing="12"
+                            IsVisible="{Binding DraftCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Login}}">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Loc[vault.userLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Classes="f-input" Text="{Binding DraftUsername, Mode=TwoWay}" Watermark="{Binding Loc[vault.userPh]}" />
+                  </StackPanel>
+
+                  <Border Classes="perm-notice-box" IsVisible="{Binding DraftCanViewPassword, Converter={StaticResource BoolNotConverter}}">
+                    <TextBlock Text="{Binding Loc[perm.hiddenPwNotice]}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                  </Border>
+
+                  <StackPanel Spacing="4" IsVisible="{Binding DraftCanViewPassword}">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0" Text="{Binding Loc[vault.passLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="btn-link" Content="{Binding Loc[vault.quickGen]}" Command="{Binding QuickGeneratePasswordCommand}" />
+                    </Grid>
+                    <TextBox Classes="f-input mono"
+                             Text="{Binding DraftPassword, Mode=TwoWay}"
+                             PasswordChar="•"
+                             RevealPassword="{Binding IsDraftPasswordVisible, Mode=TwoWay}">
+                      <TextBox.InnerRightContent>
+                        <Button Classes="icon-btn"
+                                Width="28" Height="28"
+                                Margin="0,0,4,0"
+                                Focusable="False"
+                                Command="{Binding ToggleDraftPasswordVisibilityCommand}"
+                                ToolTip.Tip="{Binding Loc[common.toggleVisibility]}">
+                          <Panel>
+                            <PathIcon Data="{StaticResource IconEyeOff}" Width="14" Height="14" IsVisible="{Binding IsDraftPasswordVisible}" />
+                            <PathIcon Data="{StaticResource IconEye}" Width="14" Height="14" IsVisible="{Binding IsDraftPasswordVisible, Converter={StaticResource BoolNotConverter}}" />
+                          </Panel>
+                        </Button>
+                      </TextBox.InnerRightContent>
+                    </TextBox>
+                  </StackPanel>
+
+                  <StackPanel Spacing="4" IsVisible="{Binding DraftCanViewPassword}">
+                    <TextBlock Text="{Binding Loc[vault.totpSecretLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Classes="f-input mono" Text="{Binding DraftTotpSecret, Mode=TwoWay}" Watermark="{Binding Loc[vault.totpSecretPh]}" />
+                  </StackPanel>
+
+                  <!-- Multi-URI Rules -->
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0" Text="{Binding Loc[vault.urlLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="btn-link" Command="{Binding AddUriRuleCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                          <TextBlock Text="{Binding Loc[vault.addUrlRule]}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding DraftUriRules}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:UriRuleDraftViewModel">
+                          <Border Background="{DynamicResource CardSubtleBgBrush}"
+                                  BorderBrush="{DynamicResource BorderBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="7"
+                                  Padding="8">
+                            <StackPanel Spacing="5">
+                              <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBox Grid.Column="0"
+                                         Margin="0,0,6,0"
+                                         Classes="f-input"
+                                         Classes.invalid="{Binding IsRegexValid, Converter={StaticResource BoolNotConverter}}"
+                                         FontSize="12.5"
+                                         Text="{Binding Pattern, Mode=TwoWay}"
+                                         Watermark="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.urlPh]}" />
+                                <ComboBox Grid.Column="1"
+                                          Margin="0,0,6,0"
+                                          Classes="f-combo"
+                                          FontSize="12" Width="114"
+                                          SelectedIndex="{Binding MatchMode, Mode=TwoWay, Converter={StaticResource UriMatchModeIndexConverter}}">
+                                  <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.matchDefault]}" />
+                                  <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.matchStartsWith]}" />
+                                  <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.matchExact]}" />
+                                  <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.matchRegex]}" />
+                                  <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[vault.matchNever]}" />
+                                </ComboBox>
+                                <Button Grid.Column="2" Classes="icon-btn" Width="28" Height="28"
+                                        Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).RemoveUriRuleCommand}"
+                                        CommandParameter="{Binding}">
+                                  <PathIcon Data="{StaticResource IconWinClose}" Width="9" Height="9" />
+                                </Button>
+                              </Grid>
+
+                              <TextBlock FontSize="11.5"
+                                         Text="{Binding RegexFeedback}"
+                                         Foreground="{DynamicResource OkBrush}"
+                                         IsVisible="{Binding IsRegexMode}"
+                                         IsEnabled="{Binding IsRegexValid}"
+                                         TextWrapping="Wrap">
+                                <TextBlock.Styles>
+                                  <Style Selector="TextBlock:disabled">
+                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                    <Setter Property="Opacity" Value="1" />
+                                  </Style>
+                                </TextBlock.Styles>
+                              </TextBlock>
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <!-- Bound Desktop Apps Multi-Select -->
+                  <StackPanel Spacing="6" IsVisible="{Binding DraftBoundApps.Count}">
+                    <TextBlock Text="{Binding Loc[vault.linkedAppLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <ItemsControl ItemsSource="{Binding DraftBoundApps}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppSelectionItem">
+                          <Border Background="{DynamicResource CardSubtleBgBrush}"
+                                  BorderBrush="{DynamicResource BorderBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="6"
+                                  Padding="8,4"
+                                  Margin="0,0,6,6">
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      Content="{Binding Name}"
+                                      FontSize="12" />
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Card Specific Fields -->
+                <StackPanel Spacing="12"
+                            IsVisible="{Binding DraftCategory, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:VaultItemCategory.Card}}">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Loc[vault.cardHolder]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Classes="f-input" Text="{Binding DraftCardHolder, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Spacing="4" IsVisible="{Binding DraftCanViewPassword}">
+                    <TextBlock Text="{Binding Loc[vault.cardNumber]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBox Classes="f-input mono" Text="{Binding DraftCardNumber, Mode=TwoWay}" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="4">
+                      <TextBlock Text="{Binding Loc[vault.cardExp]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBox Classes="f-input mono" Text="{Binding DraftCardExpiration, Mode=TwoWay}" Watermark="MM/YY" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4" IsVisible="{Binding DraftCanViewPassword}">
+                      <TextBlock Text="{Binding Loc[vault.cardCvv]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBox Classes="f-input mono" Text="{Binding DraftCardCvv, Mode=TwoWay}" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+
+                <!-- Notes -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[vault.notesLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input"
+                           AcceptsReturn="True"
+                           TextWrapping="Wrap"
+                           MinHeight="80"
+                           VerticalContentAlignment="Top"
+                           Text="{Binding DraftNotes, Mode=TwoWay}"
+                           Watermark="{Binding Loc[vault.notesPh]}" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Classes="mio-modal-footer" Padding="20,12">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Classes="btn-secondary" Content="{Binding Loc[common.cancel]}" Command="{Binding CancelEditCommand}" />
+                <Button Classes="btn-primary" Content="{Binding Loc[common.save]}" Command="{Binding SaveItemCommand}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Panel>
+      </Border>
+    </Border>
+
+    <!-- Assign Desktop Apps Modal Overlay -->
+    <Border Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsAssignAppDialogOpen}">
+      <Border Classes="mio-modal-card"
+              Width="430"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[vault.assignAppModalTitle]}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CloseAssignAppDialogCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="1" Margin="20,4,20,16" Spacing="10">
+            <TextBlock Text="{Binding Loc[vault.assignAppModalDesc]}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+
+            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+              <ItemsControl ItemsSource="{Binding AssignableApps}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="5" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AppSelectionItem">
+                    <Border Background="{DynamicResource CardSubtleBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="10,7">
+                      <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).ToggleItemAppBindingCommand}"
+                                CommandParameter="{Binding}"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium" />
+                          <TextBlock Text="{Binding ProcessName}" Classes="mono" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                      </CheckBox>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+
+            <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+              <Grid ColumnDefinitions="*,*,Auto">
+                <TextBox Grid.Column="0" Margin="0,0,6,0" Classes="f-input" FontSize="12.5"
+                         Text="{Binding QuickNewAppName, Mode=TwoWay}"
+                         Watermark="{Binding Loc[vault.quickNewAppNamePh]}" />
+                <TextBox Grid.Column="1" Margin="0,0,6,0" Classes="f-input mono" FontSize="12.5"
+                         Text="{Binding QuickNewAppProcessName, Mode=TwoWay}"
+                         Watermark="{Binding Loc[vault.quickNewAppProcPh]}" />
+                <Button Grid.Column="2" Classes="btn-secondary" Height="34" Padding="10,0"
+                        Content="{Binding Loc[common.add]}"
+                        Command="{Binding QuickAddAndBindAppCommand}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <Border Grid.Row="2"
+                  Classes="mio-modal-footer"
+                  Padding="20,12"
+                  CornerRadius="0,0,12,12">
+            <Button Classes="btn-primary" HorizontalAlignment="Right"
+                    Content="{Binding Loc[common.done]}"
+                    Command="{Binding CloseAssignAppDialogCommand}" />
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- MODAL A: Personal Folder Create / Rename / Delete -->
+    <Border x:Name="FolderDialogOverlay"
+            Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsFolderDialogOpen}">
+      <Border x:Name="FolderDialogCard"
+              Classes="mio-modal-card"
+              Width="420"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding FolderDialogTitle}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CloseFolderDialogCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="1" Margin="20,4,20,18" Spacing="12">
+            <Border Background="{DynamicResource DangerSoftBrush}"
+                    BorderBrush="{DynamicResource DangerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,7"
+                    IsVisible="{Binding FolderDialogError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding FolderDialogError}" FontSize="12" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Create / Rename Form -->
+            <StackPanel Spacing="12" IsVisible="{Binding ShowFolderNameFields}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Loc[folder.parentLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding FolderParentOptions}"
+                          SelectedItem="{Binding SelectedFolderParent, Mode=TwoWay}" />
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Loc[folder.nameLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBox Classes="f-input"
+                         Text="{Binding FolderDialogName, Mode=TwoWay}"
+                         Watermark="{Binding Loc[folder.namePh]}" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Delete Confirmation -->
+            <StackPanel Spacing="8" IsVisible="{Binding IsFolderDeleteConfirm}">
+              <TextBlock Text="{Binding FolderDialogTargetPath}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Loc[folder.deleteDesc]}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border Grid.Row="2" Classes="mio-modal-footer" Padding="20,12" CornerRadius="0,0,12,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="btn-secondary" Content="{Binding Loc[common.cancel]}" Command="{Binding CloseFolderDialogCommand}" />
+              <Button Classes="btn-primary"
+                      Content="{Binding Loc[common.save]}"
+                      IsEnabled="{Binding IsFolderDialogBusy, Converter={StaticResource BoolNotConverter}}"
+                      Command="{Binding ConfirmFolderDialogCommand}"
+                      IsVisible="{Binding ShowFolderNameFields}" />
+              <Button Classes="btn-secondary"
+                      Foreground="{DynamicResource DangerBrush}"
+                      Content="{Binding Loc[folder.confirmDelete]}"
+                      IsEnabled="{Binding IsFolderDialogBusy, Converter={StaticResource BoolNotConverter}}"
+                      Command="{Binding ConfirmFolderDialogCommand}"
+                      IsVisible="{Binding IsFolderDeleteConfirm}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- MODAL B: 4-Mode Cross-Space Transfer Wizard -->
+    <Border x:Name="TransferWizardOverlay"
+            Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsTransferDialogOpen}">
+      <Border x:Name="TransferWizardCard"
+              Classes="mio-modal-card"
+              Width="480"
+              MaxHeight="640"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Text="{Binding TransferTitle}" FontSize="15.5" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding TransferSubtitle}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Top" Command="{Binding CloseTransferDialogCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+            <StackPanel Margin="20,14,20,18" Spacing="12">
+              <Border Classes="perm-notice-box">
+                <TextBlock Text="{Binding TransferNoticeText}" FontSize="12" LineHeight="17" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              </Border>
+
+              <Border Background="{DynamicResource DangerSoftBrush}"
+                      BorderBrush="{DynamicResource DangerBrush}"
+                      BorderThickness="1"
+                      CornerRadius="6"
+                      Padding="10,7"
+                      IsVisible="{Binding TransferErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding TransferErrorMessage}" FontSize="12" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+              </Border>
+
+              <!-- Mode 1: Target Organization Dropdown -->
+              <StackPanel Spacing="4" IsVisible="{Binding ShowTransferOrgPicker}">
+                <TextBlock Text="{Binding Loc[transfer.targetOrgLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding TransferTargetOrgs}"
+                          SelectedItem="{Binding SelectedTransferOrg, Mode=TwoWay}" />
+              </StackPanel>
+
+              <!-- Mode 1 Folder Batch: Create matching sub-collection checkbox -->
+              <CheckBox IsChecked="{Binding TransferCreateMatchingSubcollection, Mode=TwoWay}"
+                        Content="{Binding Loc[transfer.createMatchingSubcol]}"
+                        FontSize="12.5"
+                        IsVisible="{Binding ShowTransferFolderBatchOptions}" />
+
+              <!-- Mode 1 Folder Batch (Create Matching Subcollection): Parent Shared Folder Picker -->
+              <StackPanel Spacing="4" IsVisible="{Binding ShowTransferParentColPicker}">
+                <TextBlock Text="{Binding Loc[transfer.targetParentColLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding TransferTargetParentCollections}"
+                          SelectedItem="{Binding SelectedTransferParentCollection, Mode=TwoWay}" />
+              </StackPanel>
+
+              <!-- Mode 1 (Item or Existing Target) & Mode 4 (Adjust Collections): Writable Collection Checkboxes -->
+              <StackPanel Spacing="6" IsVisible="{Binding ShowTransferCollectionCheckList}">
+                <TextBlock Text="{Binding Loc[transfer.targetCollectionsLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding Loc[vault.editorNoWritableCollections]}"
+                           FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"
+                           IsVisible="{Binding !TransferTargetCollections.Count}" />
+                <ItemsControl ItemsSource="{Binding TransferTargetCollections}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="5" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CollectionCheckItem">
+                      <Border Background="{DynamicResource CardSubtleBgBrush}"
+                              BorderBrush="{DynamicResource BorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="7"
+                              Padding="10,7">
+                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding FullPath}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding PermissionLabel}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="8,0,0,0" />
+                          </Grid>
+                        </CheckBox>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <!-- Mode 1 Folder Batch: Delete empty source folder option -->
+              <CheckBox IsChecked="{Binding TransferDeleteSourceFolderIfEmpty, Mode=TwoWay}"
+                        Content="{Binding Loc[transfer.deleteSourceFolderIfEmpty]}"
+                        FontSize="12.5"
+                        IsVisible="{Binding ShowTransferFolderBatchOptions}" />
+
+              <!-- Mode 2 & Mode 3: Target Personal Folder Picker -->
+              <StackPanel Spacing="4" IsVisible="{Binding ShowTransferFolderPicker}">
+                <TextBlock Text="{Binding Loc[transfer.targetFolderLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding TransferTargetFolders}"
+                          SelectedItem="{Binding SelectedTransferFolder, Mode=TwoWay}" />
+              </StackPanel>
+
+              <!-- Mode 2 Shared Folder: 1-Click Mirror Structure Button -->
+              <Button Classes="btn-secondary"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="{Binding IsTransferBusy, Converter={StaticResource BoolNotConverter}}"
+                      Command="{Binding MirrorCollectionStructureCommand}"
+                      IsVisible="{Binding CanMirrorCollectionStructure}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconTransfer}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[transfer.mirrorBtn]}" />
+                </StackPanel>
+              </Button>
+
+              <!-- Mode 3: Trash Originals after Cloning (only when editable) -->
+              <CheckBox IsChecked="{Binding TransferTrashOriginals, Mode=TwoWay}"
+                        Content="{Binding Loc[transfer.trashOriginals]}"
+                        FontSize="12.5"
+                        IsVisible="{Binding CanTransferTrashOriginals}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border Grid.Row="2" Classes="mio-modal-footer" Padding="20,12" CornerRadius="0,0,12,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="btn-secondary" Content="{Binding Loc[common.cancel]}" Command="{Binding CloseTransferDialogCommand}" />
+              <Button Classes="btn-primary"
+                      Content="{Binding TransferPrimaryButtonText}"
+                      IsEnabled="{Binding IsTransferBusy, Converter={StaticResource BoolNotConverter}}"
+                      Command="{Binding ExecuteTransferCommand}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- MODAL C: Shared Folder Settings & 5-Level Access Permissions (Bitwarden 2-Tab Dialog) -->
+    <Border x:Name="CollectionAdminOverlay"
+            Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsCollectionAdminOpen}">
+      <Border x:Name="CollectionAdminCard"
+              Classes="mio-modal-card"
+              Width="540"
+              MaxHeight="660"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <!-- Modal Header -->
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Text="{Binding CollectionAdminTitle}" FontSize="15.5" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CollectionAdminOrgName}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon-btn" VerticalAlignment="Top" Command="{Binding CloseCollectionAdminCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- 2-Tab Navigation Bar -->
+          <Border Grid.Row="1" Padding="20,0,20,10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Classes="modal-tab-btn"
+                      Classes.active="{Binding IsCollectionDetailsTab}"
+                      Command="{Binding SwitchCollectionAdminTabCommand}"
+                      CommandParameter="0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconSharedFolder}" Width="13" Height="13" />
+                  <TextBlock Text="{Binding Loc[colAdmin.tabDetails]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="modal-tab-btn"
+                      Classes.active="{Binding IsCollectionAccessTab}"
+                      Command="{Binding SwitchCollectionAdminTabCommand}"
+                      CommandParameter="1">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconUsers}" Width="13" Height="13" />
+                  <TextBlock Text="{Binding Loc[colAdmin.tabAccess]}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- Tab Content -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+            <StackPanel Margin="20,14,20,18" Spacing="12">
+              <Border Background="{DynamicResource DangerSoftBrush}"
+                      BorderBrush="{DynamicResource DangerBrush}"
+                      BorderThickness="1"
+                      CornerRadius="6"
+                      Padding="10,7"
+                      IsVisible="{Binding CollectionAdminError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding CollectionAdminError}" FontSize="12" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+              </Border>
+
+              <!-- TAB 1: Details -->
+              <StackPanel Spacing="12" IsVisible="{Binding IsCollectionDetailsTab}">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[colAdmin.nameLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBox Classes="f-input"
+                           Text="{Binding CollectionAdminName, Mode=TwoWay}"
+                           Watermark="{Binding Loc[colAdmin.namePh]}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding Loc[colAdmin.parentLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding CollectionParentOptions}"
+                            SelectedItem="{Binding SelectedCollectionParent, Mode=TwoWay}" />
+                  <TextBlock Text="{Binding CollectionAdminFullPathPreview}"
+                             FontSize="11.5"
+                             Foreground="{DynamicResource TextTertiaryBrush}"
+                             IsVisible="{Binding CollectionAdminFullPathPreview, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+
+                <Border Classes="perm-notice-box" IsVisible="{Binding CanDeleteInCollectionAdmin}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="1">
+                      <TextBlock Text="{Binding Loc[colAdmin.itemCountLabel]}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                      <TextBlock Text="{Binding CollectionAdminItemCountText}" FontSize="13" FontWeight="Medium" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="btn-danger-ghost" VerticalAlignment="Center"
+                            Command="{Binding RequestDeleteCollectionCommand}"
+                            IsVisible="{Binding IsCollectionDeleteConfirmVisible, Converter={StaticResource BoolNotConverter}}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                        <TextBlock Text="{Binding Loc[colAdmin.deleteBtn]}" FontSize="12.5" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </Border>
+
+                <!-- Inline Delete Confirmation -->
+                <Border Background="{DynamicResource DangerSoftBrush}"
+                        BorderBrush="{DynamicResource DangerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,10"
+                        IsVisible="{Binding IsCollectionDeleteConfirmVisible}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Loc[colAdmin.deleteConfirmMsg]}" FontSize="12.5" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                      <Button Classes="btn-secondary" Height="30" Padding="10,0"
+                              Content="{Binding Loc[common.cancel]}"
+                              Command="{Binding CancelDeleteCollectionCommand}" />
+                      <Button Classes="btn-secondary" Height="30" Padding="10,0"
+                              Foreground="{DynamicResource DangerBrush}"
+                              Content="{Binding Loc[colAdmin.deleteConfirmBtn]}"
+                              IsEnabled="{Binding IsCollectionAdminSaving, Converter={StaticResource BoolNotConverter}}"
+                              Command="{Binding ConfirmDeleteCollectionCommand}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- TAB 2: 5-Level Access Permissions -->
+              <StackPanel Spacing="12" IsVisible="{Binding IsCollectionAccessTab}">
+                <Border Classes="perm-notice-box" IsVisible="{Binding IsCollectionAdminLoading}">
+                  <TextBlock Text="{Binding Loc[colAdmin.loadingText]}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                </Border>
+
+                <!-- Add Member Bar -->
+                <StackPanel Spacing="6" IsVisible="{Binding HasAvailableOrgMembers}">
+                  <TextBlock Text="{Binding Loc[colAdmin.addMemberLabel]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <Grid ColumnDefinitions="*,176,Auto">
+                    <ComboBox Grid.Column="0" Margin="0,0,6,0"
+                              Classes="f-combo" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding AvailableOrgMembers}"
+                              SelectedItem="{Binding SelectedMemberToAdd, Mode=TwoWay}" />
+                    <ComboBox Grid.Column="1" Margin="0,0,6,0"
+                              Classes="f-combo" HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding PermissionLevelOptions}"
+                              SelectedItem="{Binding SelectedPermissionToAdd, Mode=TwoWay}" />
+                    <Button Grid.Column="2" Classes="btn-secondary" Height="34" Padding="12,0"
+                            Content="{Binding Loc[colAdmin.addMemberBtn]}"
+                            Command="{Binding AddCollectionMemberCommand}" />
+                  </Grid>
+                </StackPanel>
+
+                <!-- Existing Members List -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Loc[colAdmin.membersListTitle]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                  <Border Classes="perm-notice-box"
+                          IsVisible="{Binding HasCollectionMembers, Converter={StaticResource BoolNotConverter}}">
+                    <TextBlock Text="{Binding Loc[colAdmin.noMembersHint]}" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  </Border>
+
+                  <ItemsControl ItemsSource="{Binding CollectionMembers}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="6" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CollectionMemberRowViewModel">
+                        <Border Background="{DynamicResource CardSubtleBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="11,8">
+                          <Grid ColumnDefinitions="*,180,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center" Spacing="1">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Email}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"
+                                         TextTrimming="CharacterEllipsis"
+                                         IsVisible="{Binding HasDistinctEmail}" />
+                            </StackPanel>
+
+                            <ComboBox Grid.Column="1" Margin="0,0,6,0"
+                                      Classes="f-combo" FontSize="12" MinHeight="31"
+                                      HorizontalAlignment="Stretch"
+                                      SelectedIndex="{Binding PermissionIndex, Mode=TwoWay}">
+                              <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.view]}" />
+                              <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.viewHidePw]}" />
+                              <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.edit]}" />
+                              <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.editHidePw]}" />
+                              <ComboBoxItem Content="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[perm.manage]}" />
+                            </ComboBox>
+
+                            <Button Grid.Column="2" Classes="icon-btn" Width="28" Height="28"
+                                    Command="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).RemoveCollectionMemberCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{Binding $parent[UserControl].((vm:VaultViewModel)DataContext).Loc[common.remove]}">
+                              <PathIcon Data="{StaticResource IconWinClose}" Width="10" Height="10" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Footer -->
+          <Border Grid.Row="3" Classes="mio-modal-footer" Padding="20,12" CornerRadius="0,0,12,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="btn-secondary" Content="{Binding Loc[common.cancel]}" Command="{Binding CloseCollectionAdminCommand}" />
+              <Button Classes="btn-primary"
+                      Content="{Binding Loc[common.save]}"
+                      IsEnabled="{Binding IsCollectionAdminSaving, Converter={StaticResource BoolNotConverter}}"
+                      Command="{Binding SaveCollectionAdminCommand}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- In-View Tree Context Menu Overlay (Personal Folder & Shared Folder Actions) -->
+    <Panel x:Name="TreeContextMenuOverlay"
+           IsVisible="{Binding IsTreeContextMenuOpen}">
+      <Border Background="Transparent"
+              PointerPressed="OnTreeContextBackdropPressed" />
+      <Canvas>
+        <Border x:Name="TreeContextMenuCard"
+                Classes="menu-popup-card"
+                Width="226"
+                ClipToBounds="True">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="0.90"
+                    CornerRadius="10"
+                    Margin="-6"
+                    IsHitTestVisible="False"
+                    IsVisible="{Binding IsLauncherMode}" />
+            <Border Classes="mio-specular-edge"
+                    Margin="-6,-6,-6,0"
+                    IsVisible="{Binding IsGorgeousMode}" />
+            <Border Classes="launcher-specular-edge"
+                    Margin="-6,-6,-6,0"
+                    IsVisible="{Binding IsLauncherMode}" />
+            <StackPanel Spacing="2">
+              <TextBlock Classes="menu-sub"
+                         Text="{Binding ActiveMenuTitle}"
+                         FontSize="11"
+                         Foreground="{DynamicResource TextTertiaryBrush}"
+                         Margin="10,4,10,4"
+                         TextTrimming="CharacterEllipsis" />
+              <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,1,6,3" />
+
+              <!-- Personal Folder Actions -->
+              <StackPanel Spacing="2" IsVisible="{Binding IsFolderContextMenu}">
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenCreateSubfolderDialogCommand}"
+                        CommandParameter="{Binding ActiveMenuFolderNode}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.newSubfolder]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenRenameFolderDialogCommand}"
+                        CommandParameter="{Binding ActiveMenuFolderNode}"
+                        IsVisible="{Binding CanRenameOrDeleteMenuFolder}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconEdit}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.renameFolder]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenShareFolderWizardCommand}"
+                        CommandParameter="{Binding ActiveMenuFolderNode}"
+                        IsVisible="{Binding CanShareMenuFolder}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconTransfer}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.shareFolderToOrg]}" />
+                  </StackPanel>
+                </Button>
+                <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,2"
+                        IsVisible="{Binding CanRenameOrDeleteMenuFolder}" />
+                <Button Classes="btn-danger-ghost" HorizontalAlignment="Stretch"
+                        Command="{Binding OpenDeleteFolderDialogCommand}"
+                        CommandParameter="{Binding ActiveMenuFolderNode}"
+                        IsVisible="{Binding CanRenameOrDeleteMenuFolder}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.deleteFolder]}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+
+              <!-- Shared Folder (Collection) Actions -->
+              <StackPanel Spacing="2" IsVisible="{Binding IsCollectionContextMenu}">
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenOrganizeCollectionWizardCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.organizeToMyFolder]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="menu-row-btn"
+                        Command="{Binding MirrorCollectionDirectCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconTransfer}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.mirrorToMyFolders]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenCloneCollectionWizardCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.cloneToPersonal]}" />
+                  </StackPanel>
+                </Button>
+                <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,2"
+                        IsVisible="{Binding CanCreateSubCollectionInMenu}" />
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenCreateSubCollectionCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}"
+                        IsVisible="{Binding CanCreateSubCollectionInMenu}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.newSubSharedFolder]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="menu-row-btn"
+                        Command="{Binding OpenEditCollectionDialogCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}"
+                        IsVisible="{Binding CanManageMenuCollection}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconUsers}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.editSharedPermissions]}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="btn-danger-ghost" HorizontalAlignment="Stretch"
+                        Command="{Binding OpenDeleteCollectionDirectCommand}"
+                        CommandParameter="{Binding ActiveMenuCollectionNode}"
+                        IsVisible="{Binding CanManageMenuCollection}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                    <TextBlock Text="{Binding Loc[menu.deleteSharedFolder]}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Panel>
+        </Border>
+      </Canvas>
+    </Panel>
+
+    <!-- In-View More Actions Popup Menu (Item Detail Actions) -->
+    <Panel x:Name="MoreActionsOverlay"
+           IsVisible="False">
+      <Border Background="Transparent"
+              PointerPressed="OnMoreActionsBackdropPressed" />
+      <Canvas>
+        <Border x:Name="MoreActionsCard"
+                Classes="menu-popup-card"
+                Width="216"
+                ClipToBounds="True">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="0.90"
+                    CornerRadius="10"
+                    Margin="-6"
+                    IsHitTestVisible="False"
+                    IsVisible="{Binding IsLauncherMode}" />
+            <Border Classes="mio-specular-edge"
+                    Margin="-6,-6,-6,0"
+                    IsVisible="{Binding IsGorgeousMode}" />
+            <Border Classes="launcher-specular-edge"
+                    Margin="-6,-6,-6,0"
+                    IsVisible="{Binding IsLauncherMode}" />
+            <StackPanel Spacing="2">
+              <Button Classes="menu-row-btn"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding OpenOrganizeItemWizardCommand}"
+                      IsVisible="{Binding SelectedItem.IsTrashed, Converter={StaticResource BoolNotConverter}}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconFolder}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[menu.moveToMyFolder]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="menu-row-btn"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding OpenShareItemWizardCommand}"
+                      IsVisible="{Binding CanShareSelectedItem}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconTransfer}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[menu.shareToOrg]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="menu-row-btn"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding OpenAdjustItemCollectionsWizardCommand}"
+                      IsVisible="{Binding CanAdjustSelectedItemCollections}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconSharedFolder}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[menu.adjustSharedFolders]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="menu-row-btn"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding OpenCloneItemWizardCommand}"
+                      IsVisible="{Binding CanCloneSelectedItemToPersonal}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconVault}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[menu.cloneToPersonal]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="menu-row-btn"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding DuplicateItemCommand}"
+                      IsVisible="{Binding CanDuplicateSelectedItem}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconCopy}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[vault.duplicate]}" />
+                </StackPanel>
+              </Button>
+              <Border Classes="menu-divider" Height="1" Background="{DynamicResource DividerBrush}" Margin="6,2"
+                      IsVisible="{Binding CanEditSelectedItem}" />
+              <Button Classes="btn-danger-ghost" HorizontalAlignment="Stretch"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding MoveToTrashCommand}"
+                      IsVisible="{Binding CanEditSelectedItem}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconTrash}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[vault.moveToTrash]}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="btn-danger-ghost" HorizontalAlignment="Stretch"
+                      Click="OnMoreMenuItemClicked"
+                      Command="{Binding DeletePermanentlyCommand}"
+                      IsVisible="{Binding CanRestoreOrDeleteSelectedTrashedItem}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconTrash}" Width="13.5" Height="13.5" />
+                  <TextBlock Text="{Binding Loc[vault.deletePerm]}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Panel>
+        </Border>
+      </Canvas>
+    </Panel>
+  </Panel>
+</UserControl>

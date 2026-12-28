@@ -1,0 +1,1086 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KagiMio.Desktop.ViewModels"
+             xmlns:models="using:KagiMio.Desktop.Models"
+             xmlns:ctrl="using:KagiMio.Desktop.Controls"
+             x:Class="KagiMio.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <Panel>
+    <!-- Left 180px Secondary Directory + Right * Centered 720px Settings Content -->
+    <Grid ColumnDefinitions="180,*">
+      <!-- Left 180px Settings Sub-Navigation (Floating HUD in Launcher Mode!) -->
+      <Panel Grid.Column="0">
+        <Border Classes="launcher-hud-shell"
+                Margin="8,6,4,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IsLauncherMode}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+        <Border Classes="mio-chrome-sidebar">
+          <Border.Styles>
+            <Style Selector="Window.launcher Border.mio-chrome-sidebar">
+              <Setter Property="Margin" Value="8,6,4,10" />
+            </Style>
+          </Border.Styles>
+          <StackPanel Margin="8,14" Spacing="3">
+          <!-- General & Appearance (Sliders Icon — distinct from About's Info icon!) -->
+          <Button Classes="nav-row-btn"
+                  Classes.active="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.General}}"
+                  Command="{Binding SelectGroupCommand}"
+                  CommandParameter="{x:Static models:SettingsGroup.General}">
+            <Grid>
+              <Border Classes="accent-pill" Margin="0,7"
+                      IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.General}}" />
+              <StackPanel Orientation="Horizontal" Spacing="9" Margin="12,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconSliders}" Width="15" Height="15" />
+                <TextBlock Text="{Binding Loc[set.tabGeneral]}" FontSize="13" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+
+          <!-- Security & Unlock -->
+          <Button Classes="nav-row-btn"
+                  Classes.active="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Security}}"
+                  Command="{Binding SelectGroupCommand}"
+                  CommandParameter="{x:Static models:SettingsGroup.Security}">
+            <Grid>
+              <Border Classes="accent-pill" Margin="0,7"
+                      IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Security}}" />
+              <StackPanel Orientation="Horizontal" Spacing="9" Margin="12,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconShield}" Width="15" Height="15" />
+                <TextBlock Text="{Binding Loc[set.tabSecurity]}" FontSize="13" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+
+          <!-- Sync & Data -->
+          <Button Classes="nav-row-btn"
+                  Classes.active="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Sync}}"
+                  Command="{Binding SelectGroupCommand}"
+                  CommandParameter="{x:Static models:SettingsGroup.Sync}">
+            <Grid>
+              <Border Classes="accent-pill" Margin="0,7"
+                      IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Sync}}" />
+              <StackPanel Orientation="Horizontal" Spacing="9" Margin="12,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconCloud}" Width="15" Height="15" />
+                <TextBlock Text="{Binding Loc[set.tabSync]}" FontSize="13" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+
+          <!-- About (Circled Info icon) -->
+          <Button Classes="nav-row-btn"
+                  Classes.active="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.About}}"
+                  Command="{Binding SelectGroupCommand}"
+                  CommandParameter="{x:Static models:SettingsGroup.About}">
+            <Grid>
+              <Border Classes="accent-pill" Margin="0,7"
+                      IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.About}}" />
+              <StackPanel Orientation="Horizontal" Spacing="9" Margin="12,0" VerticalAlignment="Center">
+                <PathIcon Data="{StaticResource IconInfo}" Width="15" Height="15" />
+                <TextBlock Text="{Binding Loc[set.tabAbout]}" FontSize="13" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+        </Border>
+      </Panel>
+
+      <!-- Right Settings Content (Centered MaxWidth 760) -->
+      <Panel Grid.Column="1">
+        <Border Classes="launcher-hud-shell"
+                Margin="6,6,12,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IsLauncherMode}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+        <Border Classes="mio-chrome-content launcher-scroll-clip">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Border MaxWidth="760" Padding="32,26,32,36" HorizontalAlignment="Stretch">
+            <Panel>
+              <!-- Group 1: General & Appearance (Glass Grouped Cards + Visual Style Picker) -->
+              <StackPanel x:Name="GroupGeneralPanel" Spacing="14"
+                          IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.General}}">
+                <TextBlock Text="{Binding Loc[set.tabGeneral]}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                <!-- Card 1: Appearance & Visual Style -->
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{Binding Loc[set.groupAppearance]}"
+                             Margin="2,0,0,0"
+                             FontSize="12" FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                  <Border Classes="f-card mio-glass-card">
+                    <StackPanel>
+                      <!-- 1. Three-Tier Visual Style Interactive Preview Cards -->
+                      <Border Padding="16,14" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                        <StackPanel Spacing="10">
+                          <TextBlock Text="{Binding Loc[set.appearanceStyleCard]}" FontSize="13.5" FontWeight="Medium" />
+                          <Grid ColumnDefinitions="*,10,*,10,*">
+                            <!-- Tier 1: Pure Fluent Preview Card -->
+                            <Button Grid.Column="0"
+                                    Padding="0"
+                                    CornerRadius="10"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Cursor="Hand"
+                                    Command="{Binding SelectVisualStyleCommand}"
+                                    CommandParameter="{x:Static models:VisualStyle.Fluent}">
+                              <Panel>
+                                <Border CornerRadius="10"
+                                        Padding="9"
+                                        Background="{DynamicResource CardSubtleBgBrush}"
+                                        BorderBrush="{DynamicResource BorderStrongBrush}"
+                                        BorderThickness="1.25">
+                                  <StackPanel Spacing="8">
+                                    <Border Height="58" CornerRadius="7" ClipToBounds="True"
+                                            Background="#F4F6FA" BorderBrush="#D6DFEC" BorderThickness="1">
+                                      <Grid ColumnDefinitions="18,38,*">
+                                        <Border Grid.Column="0" Background="#E6ECF5" />
+                                        <Border Grid.Column="1" Background="#EEF2F8" BorderBrush="#DCE3EE" BorderThickness="1,0">
+                                          <StackPanel Margin="4,8" Spacing="5">
+                                            <Border Height="5" CornerRadius="2" Background="#0B63CE" Width="22" HorizontalAlignment="Left" />
+                                            <Border Height="4" CornerRadius="2" Background="#C7D2E3" />
+                                            <Border Height="4" CornerRadius="2" Background="#D5DFEC" Width="18" HorizontalAlignment="Left" />
+                                          </StackPanel>
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Margin="6,9" Spacing="6">
+                                          <Border Height="16" CornerRadius="4" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" />
+                                          <Border Height="16" CornerRadius="4" Background="#FFFFFF" BorderBrush="#DCE3EE" BorderThickness="1" />
+                                        </StackPanel>
+                                      </Grid>
+                                    </Border>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                      <StackPanel Grid.Column="0" Spacing="1">
+                                        <TextBlock Text="{Binding Loc[set.styleFluent]}" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Loc[set.styleFluentDesc]}" FontSize="11"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                      </StackPanel>
+                                      <Border Grid.Column="1" Width="18" Height="18" CornerRadius="99"
+                                              VerticalAlignment="Center"
+                                              Background="{DynamicResource AccentBrush}"
+                                              IsVisible="{Binding IsFluentMode}">
+                                        <PathIcon Data="{StaticResource IconCheck}" Width="10" Height="10"
+                                                  Foreground="{DynamicResource AccentForegroundBrush}" />
+                                      </Border>
+                                    </Grid>
+                                  </StackPanel>
+                                </Border>
+                                <Border CornerRadius="10"
+                                        BorderBrush="{DynamicResource AccentBrush}"
+                                        BorderThickness="2"
+                                        IsHitTestVisible="False"
+                                        IsVisible="{Binding IsFluentMode}" />
+                              </Panel>
+                            </Button>
+
+                            <!-- Tier 2: Soft Anime (StarlightMio) Preview Card -->
+                            <Button Grid.Column="2"
+                                    Padding="0"
+                                    CornerRadius="10"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Cursor="Hand"
+                                    Command="{Binding SelectVisualStyleCommand}"
+                                    CommandParameter="{x:Static models:VisualStyle.StarlightMio}">
+                              <Panel>
+                                <Border CornerRadius="10"
+                                        Padding="9"
+                                        Background="{DynamicResource CardSubtleBgBrush}"
+                                        BorderBrush="{DynamicResource BorderStrongBrush}"
+                                        BorderThickness="1.25">
+                                  <StackPanel Spacing="8">
+                                    <Border Height="58" CornerRadius="7" ClipToBounds="True"
+                                            BorderBrush="#B8C8F2" BorderThickness="1">
+                                      <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                          <GradientStop Offset="0" Color="#E2F1FF" />
+                                          <GradientStop Offset="0.52" Color="#D8E4FF" />
+                                          <GradientStop Offset="1" Color="#E8DFFF" />
+                                        </LinearGradientBrush>
+                                      </Border.Background>
+                                      <Panel>
+                                        <Grid ColumnDefinitions="18,38,*">
+                                          <Border Grid.Column="0" Background="#B5FFFFFF">
+                                            <Border Width="2.5" Height="16" CornerRadius="99"
+                                                    HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,10,0,0">
+                                              <Border.Background>
+                                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                  <GradientStop Offset="0" Color="#3478F6" />
+                                                  <GradientStop Offset="1" Color="#DFB95E" />
+                                                </LinearGradientBrush>
+                                              </Border.Background>
+                                            </Border>
+                                          </Border>
+                                          <Border Grid.Column="1" Background="#80FFFFFF" BorderBrush="#99FFFFFF" BorderThickness="1,0">
+                                            <StackPanel Margin="4,8" Spacing="5">
+                                              <Border Height="5" CornerRadius="2" Background="#4F8CFF" Width="22" HorizontalAlignment="Left" />
+                                              <Border Height="4" CornerRadius="2" Background="#90B0E8" />
+                                              <Border Height="4" CornerRadius="2" Background="#D8C27A" Width="16" HorizontalAlignment="Left" />
+                                            </StackPanel>
+                                          </Border>
+                                          <StackPanel Grid.Column="2" Margin="6,9" Spacing="6">
+                                            <Border Height="16" CornerRadius="4" Background="#EBFFFFFF" BorderBrush="#C9A24B" BorderThickness="0.9" />
+                                            <Border Height="16" CornerRadius="4" Background="#CCFFFFFF" BorderBrush="#FFFFFF" BorderThickness="0.8" />
+                                          </StackPanel>
+                                        </Grid>
+                                        <Path Data="{StaticResource IconSparkle}" Fill="#D4A23F"
+                                              Width="9" Height="9" Stretch="Uniform"
+                                              HorizontalAlignment="Right" VerticalAlignment="Top"
+                                              Margin="0,5,6,0" IsHitTestVisible="False" />
+                                      </Panel>
+                                    </Border>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                      <StackPanel Grid.Column="0" Spacing="1">
+                                        <TextBlock Text="{Binding Loc[set.styleStarlight]}" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Loc[set.styleStarlightDesc]}" FontSize="11"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                      </StackPanel>
+                                      <Border Grid.Column="1" Width="18" Height="18" CornerRadius="99"
+                                              VerticalAlignment="Center"
+                                              Background="{DynamicResource MioAccentGradientBrush}"
+                                              IsVisible="{Binding IsGorgeousMode}">
+                                        <PathIcon Data="{StaticResource IconCheck}" Width="10" Height="10"
+                                                  Foreground="#FFFFFF" />
+                                      </Border>
+                                    </Grid>
+                                  </StackPanel>
+                                </Border>
+                                <Border CornerRadius="10"
+                                        BorderBrush="{DynamicResource MioHoloBorderBrush}"
+                                        BorderThickness="2"
+                                        IsHitTestVisible="False"
+                                        IsVisible="{Binding IsGorgeousMode}" />
+                              </Panel>
+                            </Button>
+
+                            <!-- Tier 3: Starlight Launcher (HoYoPlay-Level Full-Bleed KV + Glass HUD) Preview Card -->
+                            <Button Grid.Column="4"
+                                    Padding="0"
+                                    CornerRadius="10"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Cursor="Hand"
+                                    Command="{Binding SelectVisualStyleCommand}"
+                                    CommandParameter="{x:Static models:VisualStyle.LauncherAstral}">
+                              <Panel>
+                                <Border CornerRadius="10"
+                                        Padding="9"
+                                        Background="{DynamicResource CardSubtleBgBrush}"
+                                        BorderBrush="{DynamicResource BorderStrongBrush}"
+                                        BorderThickness="1.25">
+                                  <StackPanel Spacing="8">
+                                    <Border Height="58" CornerRadius="7" ClipToBounds="True"
+                                            BorderBrush="#80E8C56E" BorderThickness="1">
+                                      <Panel>
+                                        <ctrl:DeferredImage AssetUri="avares://KagiMio.Desktop/Assets/mio_kv_main_dark.png"
+                                               Stretch="UniformToFill"
+                                               RenderOptions.BitmapInterpolationMode="HighQuality"
+                                               IsHitTestVisible="False" />
+                                        <!-- Mini Floating Glass HUD Chips on Left -->
+                                        <Border Width="11" Height="42" CornerRadius="4"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                Margin="5,0,0,0"
+                                                Background="#880B1326"
+                                                BorderBrush="#8866BFFF" BorderThickness="0.8" />
+                                        <Border Width="44" Height="42" CornerRadius="4"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                Margin="19,0,0,0"
+                                                Background="#880D162B"
+                                                BorderBrush="#77E8C56E" BorderThickness="0.8">
+                                          <StackPanel Margin="4,6" Spacing="4">
+                                            <Border Height="5" CornerRadius="2" Background="#66BFFF" Width="26" HorizontalAlignment="Left" />
+                                            <Border Height="4" CornerRadius="2" Background="#90B0E8" Width="32" HorizontalAlignment="Left" />
+                                            <Border Height="9" CornerRadius="3" Margin="0,5,0,0">
+                                              <Border.Background>
+                                                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                                  <GradientStop Offset="0" Color="#2F6DF2" />
+                                                  <GradientStop Offset="1" Color="#55B5FF" />
+                                                </LinearGradientBrush>
+                                              </Border.Background>
+                                            </Border>
+                                          </StackPanel>
+                                        </Border>
+                                        <Path Data="{StaticResource IconSparkle}" Fill="#F5DA8A"
+                                              Width="9" Height="9" Stretch="Uniform"
+                                              HorizontalAlignment="Right" VerticalAlignment="Top"
+                                              Margin="0,5,6,0" IsHitTestVisible="False" />
+                                      </Panel>
+                                    </Border>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                      <StackPanel Grid.Column="0" Spacing="1">
+                                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                          <TextBlock Text="{Binding Loc[set.styleLauncher]}" FontSize="12.5" FontWeight="SemiBold"
+                                                     Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                          <Path Data="{StaticResource IconSparkle}" Fill="{DynamicResource MioStarSparkleBrush}"
+                                                Width="9" Height="9" Stretch="Uniform" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Loc[set.styleLauncherDesc]}" FontSize="11"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                                      </StackPanel>
+                                      <Border Grid.Column="1" Width="18" Height="18" CornerRadius="99"
+                                              VerticalAlignment="Center"
+                                              Background="{DynamicResource LauncherPrimaryBtnBrush}"
+                                              IsVisible="{Binding IsLauncherMode}">
+                                        <PathIcon Data="{StaticResource IconCheck}" Width="10" Height="10"
+                                                  Foreground="#FFFFFF" />
+                                      </Border>
+                                    </Grid>
+                                  </StackPanel>
+                                </Border>
+                                <Border CornerRadius="10"
+                                        BorderBrush="{DynamicResource LauncherHoloBorderBrush}"
+                                        BorderThickness="2"
+                                        IsHitTestVisible="False"
+                                        IsVisible="{Binding IsLauncherMode}" />
+                              </Panel>
+                            </Button>
+                          </Grid>
+                        </StackPanel>
+                      </Border>
+
+                      <!-- 2. High-Contrast 3-State Color Mode Segmented Switcher -->
+                      <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.colorModeTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.themeDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <Border Grid.Column="1" VerticalAlignment="Center" ClipToBounds="True" Margin="-16" Padding="16">
+                            <Border Classes="seg-bar">
+                              <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="seg-btn" Padding="11,5"
+                                        Classes.active="{Binding ThemePreference, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:ThemePreference.System}}"
+                                        Content="{Binding Loc[theme.system]}"
+                                        Command="{Binding SetThemeCommand}"
+                                        CommandParameter="{x:Static models:ThemePreference.System}" />
+                                <Button Classes="seg-btn" Padding="11,5"
+                                        Classes.active="{Binding ThemePreference, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:ThemePreference.Light}}"
+                                        Content="{Binding LightThemeLabel}"
+                                        Command="{Binding SetThemeCommand}"
+                                        CommandParameter="{x:Static models:ThemePreference.Light}" />
+                                <Button Classes="seg-btn" Padding="11,5"
+                                        Classes.active="{Binding ThemePreference, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:ThemePreference.Dark}}"
+                                        Content="{Binding DarkThemeLabel}"
+                                        Command="{Binding SetThemeCommand}"
+                                        CommandParameter="{x:Static models:ThemePreference.Dark}" />
+                              </StackPanel>
+                            </Border>
+                          </Border>
+                        </Grid>
+                      </Border>
+
+                      <!-- 3. Language ComboBox (Live Full-App Switch) -->
+                      <Border Padding="16,13">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.langTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.langDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="1" Classes="f-combo" Width="168" VerticalAlignment="Center"
+                                    SelectedIndex="{Binding Language, Mode=TwoWay, Converter={StaticResource LanguageIndexConverter}}">
+                            <ComboBoxItem Content="简体中文" />
+                            <ComboBoxItem Content="English" />
+                          </ComboBox>
+                        </Grid>
+                      </Border>
+
+                      <!-- Rendering applies to all visual styles. -->
+                      <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.gpuRenderingTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.gpuRenderingDesc]}" FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Loc[set.gpuRenderingTitle]}"
+                                        AutomationProperties.HelpText="{Binding Loc[set.gpuRenderingDesc]}"
+                                        IsChecked="{Binding UseGpuRendering, Mode=TwoWay}" />
+                        </Grid>
+                      </Border>
+
+                      <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+                              IsVisible="{Binding SupportsFrameTiming}">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.frameRateTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.frameRateDesc]}" FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ComboBox Grid.Column="1" Classes="f-combo" Width="194" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Loc[set.frameRateTitle]}"
+                                    AutomationProperties.HelpText="{Binding Loc[set.frameRateDesc]}"
+                                    ItemsSource="{Binding FrameRateOptions}"
+                                    SelectedItem="{Binding SelectedFrameRateOption, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:FrameRateOption">
+                                <TextBlock Text="{Binding Label}" FontSize="12.5" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                        </Grid>
+                      </Border>
+
+                      <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+                              IsVisible="{Binding SupportsFrameTiming}">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.vSyncTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.vSyncDesc]}" FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Loc[set.vSyncTitle]}"
+                                        AutomationProperties.HelpText="{Binding Loc[set.vSyncDesc]}"
+                                        IsChecked="{Binding EnableVSync, Mode=TwoWay}" />
+                        </Grid>
+                      </Border>
+
+                      <!-- Mascot Display ToggleSwitch (Accessible here in Pure Fluent mode!) -->
+                      <Border Padding="16,13"
+                              BorderBrush="{DynamicResource DividerBrush}"
+                              BorderThickness="0,1,0,0"
+                              IsVisible="{Binding IsFluentMode}">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.mascotTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.mascotDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                        IsChecked="{Binding ShowMascot, Mode=TwoWay}" />
+                        </Grid>
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- Card 2: Anime Theme Details (Visible for both Soft Anime and Starlight Launcher!) -->
+                <StackPanel Spacing="8" IsVisible="{Binding IsAnyAnimeMode}">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="2,0,0,0" VerticalAlignment="Center">
+                    <Path Data="{StaticResource IconSparkle}" Fill="{DynamicResource MioStarSparkleBrush}"
+                          Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" IsHitTestVisible="False" />
+                    <TextBlock Text="{Binding Loc[set.gorgeousCardTitle]}"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </StackPanel>
+
+                  <Border Classes="f-card mio-holo-card" ClipToBounds="True">
+                    <Panel>
+                      <Border Classes="mio-specular-edge" IsVisible="{Binding IsGorgeousMode}" />
+                      <Border Classes="launcher-specular-edge" IsVisible="{Binding IsLauncherMode}" />
+                      <StackPanel>
+                        <!-- Background Ambience Opacity Slider (Soft Anime Mode) -->
+                        <Border Padding="16,12"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,0,0,1"
+                                IsVisible="{Binding IsGorgeousMode}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Margin="0,0,16,0"
+                                       Text="{Binding Loc[set.ambienceOpacity]}"
+                                       FontSize="13.5" FontWeight="Medium"
+                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                              <Slider Width="180" Minimum="0" Maximum="1" TickFrequency="0.02" IsSnapToTickEnabled="False"
+                                      Value="{Binding BackgroundAmbienceOpacity, Mode=TwoWay}"
+                                      VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding BackgroundAmbienceOpacityText}"
+                                         Classes="mono" FontSize="12.5" FontWeight="SemiBold"
+                                         Foreground="{DynamicResource AccentTextBrush}"
+                                         Width="38" TextAlignment="Right" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+
+                        <!-- Floating HUD Glass Panel Opacity Slider (Launcher Astral Mode!) -->
+                        <Border Padding="16,12"
+                                BorderBrush="{DynamicResource DividerBrush}"
+                                BorderThickness="0,0,0,1"
+                                IsVisible="{Binding IsLauncherMode}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Loc[set.launcherPanelOpacity]}"
+                                         FontSize="13.5" FontWeight="Medium" />
+                              <TextBlock Text="{Binding Loc[set.launcherPanelHint]}"
+                                         FontSize="11.5"
+                                         Foreground="{DynamicResource TextTertiaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                              <Slider Width="180" Minimum="0.25" Maximum="0.94" TickFrequency="0.02" IsSnapToTickEnabled="False"
+                                      Value="{Binding LauncherPanelOpacity, Mode=TwoWay}"
+                                      VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding LauncherPanelOpacityText}"
+                                         Classes="mono" FontSize="12.5" FontWeight="SemiBold"
+                                         Foreground="{DynamicResource AccentTextBrush}"
+                                         Width="38" TextAlignment="Right" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+
+                        <!-- Gold Filigree & Sparkle Ornaments -->
+                        <Border Padding="16,12" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Loc[set.ornamentsTitle]}" FontSize="13.5" FontWeight="Medium" />
+                              <TextBlock Text="{Binding Loc[set.ornamentsDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                          IsChecked="{Binding EnableGorgeousDecorations, Mode=TwoWay}" />
+                          </Grid>
+                        </Border>
+
+                        <!-- Subtle Micro-Animations -->
+                        <Border Padding="16,12" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Loc[set.microAnimTitle]}" FontSize="13.5" FontWeight="Medium" />
+                              <TextBlock Text="{Binding Loc[set.microAnimDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                          IsChecked="{Binding EnableMicroAnimations, Mode=TwoWay}" />
+                          </Grid>
+                        </Border>
+
+                        <!-- Mascot Portrait & Chibi Artwork -->
+                        <Border Padding="16,12">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Loc[set.mascotArtworkTitle]}" FontSize="13.5" FontWeight="Medium" />
+                              <TextBlock Text="{Binding Loc[set.mascotArtworkDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                          IsChecked="{Binding ShowMascot, Mode=TwoWay}" />
+                          </Grid>
+                        </Border>
+                      </StackPanel>
+                    </Panel>
+                  </Border>
+                </StackPanel>
+
+                <!-- Card 2.5: Visual Scene Wallpaper Gallery (Launcher Astral Mode Only!) -->
+                <StackPanel Spacing="8" IsVisible="{Binding IsLauncherMode}">
+                  <StackPanel Orientation="Horizontal" Spacing="5" Margin="2,0,0,0" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconScenes}" Width="12" Height="12"
+                              Foreground="{DynamicResource MioGoldStrokeBrush}" />
+                    <TextBlock Text="{Binding Loc[scene.pickerTitle]}"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </StackPanel>
+
+                  <Border Classes="f-card mio-glass-card" Padding="14,13">
+                    <StackPanel Spacing="10">
+                      <!-- Auto-Follow Active Page Toggle Card -->
+                      <Button Padding="0"
+                              CornerRadius="9"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              Cursor="Hand"
+                              Command="{Binding SelectLauncherSceneCommand}"
+                              CommandParameter="auto">
+                        <Panel>
+                          <Border CornerRadius="9"
+                                  Padding="12,10"
+                                  Background="{DynamicResource CardSubtleBgBrush}"
+                                  BorderBrush="{DynamicResource BorderStrongBrush}"
+                                  BorderThickness="1">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,12,0">
+                                <TextBlock Text="{Binding Loc[scene.autoFollow]}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding Loc[scene.autoFollowDesc]}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                              </StackPanel>
+                              <Border Grid.Column="1" Width="20" Height="20" CornerRadius="99" VerticalAlignment="Center"
+                                      Background="{DynamicResource LauncherPrimaryBtnBrush}"
+                                      IsVisible="{Binding IsAutoLauncherScene}">
+                                <PathIcon Data="{StaticResource IconCheck}" Width="11" Height="11" Foreground="#FFFFFF" />
+                              </Border>
+                            </Grid>
+                          </Border>
+                          <Border CornerRadius="9"
+                                  BorderBrush="{DynamicResource LauncherHoloBorderBrush}"
+                                  BorderThickness="1.75"
+                                  IsHitTestVisible="False"
+                                  IsVisible="{Binding IsAutoLauncherScene}" />
+                        </Panel>
+                      </Button>
+
+                      <!-- Visual Thumbnail Gallery Grid -->
+                      <ItemsControl ItemsSource="{Binding LauncherSceneOptions}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:LauncherSceneOptionItem">
+                            <Button Margin="0,0,8,8"
+                                    Padding="0"
+                                    CornerRadius="9"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Cursor="Hand"
+                                    Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectLauncherSceneCommand}"
+                                    CommandParameter="{Binding Id}">
+                              <Panel>
+                                <Border CornerRadius="9"
+                                        Padding="7"
+                                        Background="{DynamicResource CardSubtleBgBrush}"
+                                        BorderBrush="{DynamicResource BorderStrongBrush}"
+                                        BorderThickness="1">
+                                  <StackPanel Spacing="6">
+                                    <Border Height="68" CornerRadius="6" ClipToBounds="True"
+                                            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
+                                      <Panel>
+                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
+                                               RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                Margin="0,4,4,0" Padding="5,1" CornerRadius="4"
+                                                Background="#B30D162B">
+                                          <TextBlock Text="{Binding StatusBadgeText}" FontSize="9.5"
+                                                     Foreground="#E8F2FF" />
+                                        </Border>
+                                      </Panel>
+                                    </Border>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                      <StackPanel Grid.Column="0" Spacing="1" Margin="0,0,4,0">
+                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Description}" FontSize="10.5"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                      </StackPanel>
+                                      <Border Grid.Column="1" Width="17" Height="17" CornerRadius="99"
+                                              VerticalAlignment="Center"
+                                              Background="{DynamicResource LauncherPrimaryBtnBrush}"
+                                              IsVisible="{Binding IsSelected}">
+                                        <PathIcon Data="{StaticResource IconCheck}" Width="9.5" Height="9.5"
+                                                  Foreground="#FFFFFF" />
+                                      </Border>
+                                    </Grid>
+                                  </StackPanel>
+                                </Border>
+                                <Border CornerRadius="9"
+                                        BorderBrush="{DynamicResource LauncherHoloBorderBrush}"
+                                        BorderThickness="2"
+                                        IsHitTestVisible="False"
+                                        IsVisible="{Binding IsSelected}" />
+                              </Panel>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- Card 3: System Behavior -->
+                <StackPanel Spacing="8" Margin="0,2,0,0">
+                  <TextBlock Text="{Binding Loc[set.groupSystem]}"
+                             Margin="2,0,0,0"
+                             FontSize="12" FontWeight="SemiBold"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+
+                  <Border Classes="f-card mio-glass-card">
+                    <StackPanel>
+                      <!-- Launch at Startup -->
+                      <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.startupTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.startupDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                        IsChecked="{Binding LaunchAtStartup, Mode=TwoWay}" />
+                        </Grid>
+                      </Border>
+
+                      <!-- Click-to-Record Global Lock Shortcut Control + Reset -->
+                      <Border Padding="16,13">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.hotkeyTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.hotkeyDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button x:Name="HotkeyRecorderButton"
+                                    Classes="hotkey-recorder"
+                                    Classes.recording="{Binding IsRecordingShortcut}"
+                                    Content="{Binding ShortcutDisplayText}"
+                                    Command="{Binding BeginRecordShortcutCommand}"
+                                    KeyDown="OnHotkeyRecorderKeyDown"
+                                    LostFocus="OnHotkeyRecorderLostFocus" />
+                            <Button Classes="btn-link" Content="{Binding Loc[common.reset]}"
+                                    Command="{Binding ResetShortcutCommand}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Group 2: Security & Unlock -->
+              <StackPanel x:Name="GroupSecurityPanel" Spacing="14"
+                          IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Security}}">
+                <TextBlock Text="{Binding Loc[set.tabSecurity]}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                <Border Classes="f-card mio-glass-card">
+                  <StackPanel>
+                    <!-- Auto-Lock Timeout -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.autoLockTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.autoLockDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Classes="f-combo" Width="168" VerticalAlignment="Center"
+                                  SelectedIndex="{Binding AutoLockMinutes, Mode=TwoWay, Converter={StaticResource AutoLockMinutesIndexConverter}}">
+                          <ComboBoxItem Content="{Binding Loc[set.lock5m]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.lock15m]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.lock30m]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.lock1h]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.lockNever]}" />
+                        </ComboBox>
+                      </Grid>
+                    </Border>
+
+                    <!-- Lock on Screen Lock / Sleep -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.osLockTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.osLockDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                      IsChecked="{Binding LockOnScreenLock, Mode=TwoWay}" />
+                      </Grid>
+                    </Border>
+
+                    <!-- Enable Windows Hello -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Loc[set.helloTitle]}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{Binding Loc[set.helloDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                        IsChecked="{Binding EnableWindowsHello, Mode=TwoWay}" />
+                        </Grid>
+
+                        <!-- Inline Master Password Confirmation Bar for Real Account Windows Hello Enrollment -->
+                        <Border Background="{DynamicResource CardSubtleBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="7"
+                                Padding="12,10"
+                                IsVisible="{Binding IsHelloEnrollPromptOpen}">
+                          <StackPanel Spacing="8">
+                            <TextBlock Text="{Binding Loc[set.helloEnrollPrompt]}" FontSize="12.5" FontWeight="Medium"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                              <TextBox Grid.Column="0"
+                                       Margin="0,0,8,0"
+                                       Classes="f-input"
+                                       FontSize="12.5"
+                                       PasswordChar="•"
+                                       Text="{Binding HelloEnrollPassword, Mode=TwoWay}"
+                                       Watermark="{Binding Loc[auth.masterPasswordPh]}"
+                                       KeyDown="OnHelloEnrollPasswordKeyDown" />
+                              <Button Grid.Column="1"
+                                      Margin="0,0,6,0"
+                                      Classes="btn-primary"
+                                      Height="32" Padding="12,0"
+                                      Content="{Binding Loc[set.helloEnrollConfirm]}"
+                                      Command="{Binding ConfirmHelloEnrollCommand}"
+                                      IsEnabled="{Binding IsHelloEnrolling, Converter={StaticResource BoolNotConverter}}" />
+                              <Button Grid.Column="2"
+                                      Classes="btn-secondary"
+                                      Height="32" Padding="10,0"
+                                      Content="{Binding Loc[common.cancel]}"
+                                      Command="{Binding CancelHelloEnrollCommand}" />
+                            </Grid>
+                            <TextBlock Text="{Binding HelloEnrollError}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       TextWrapping="Wrap"
+                                       IsVisible="{Binding HelloEnrollError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Clipboard Auto-Clear -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.clipClearTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.clipClearDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" Classes="f-combo" Width="168" VerticalAlignment="Center"
+                                  SelectedIndex="{Binding ClipboardClearSeconds, Mode=TwoWay, Converter={StaticResource ClipboardClearIndexConverter}}">
+                          <ComboBoxItem Content="{Binding Loc[set.clip15s]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.clip30s]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.clip60s]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.clip120s]}" />
+                          <ComboBoxItem Content="{Binding Loc[set.clipNever]}" />
+                        </ComboBox>
+                      </Grid>
+                    </Border>
+
+                    <!-- Exclude Clipboard History -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.clipHistTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.clipHistDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                      IsChecked="{Binding ExcludeClipboardHistory, Mode=TwoWay}" />
+                      </Grid>
+                    </Border>
+
+                    <!-- Active Account Encryption Key Settings (KDF) Read-Only Summary -->
+                    <Border Padding="16,13">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.kdfTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.kdfDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="badge-soft" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding ActiveKdfSummaryText}"
+                                     FontSize="12"
+                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Group 3: Sync & Data -->
+              <StackPanel x:Name="GroupSyncPanel" Spacing="14"
+                          IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.Sync}}">
+                <TextBlock Text="{Binding Loc[set.tabSync]}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                <Border Classes="f-card mio-glass-card">
+                  <StackPanel>
+                    <!-- Connected Account & Server -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Loc[set.connServerTitle]}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc[set.connServerDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                          <Border Classes="badge-accent">
+                            <TextBlock Text="{Binding ConnectedEmail}" FontSize="12" Foreground="{DynamicResource AccentTextBrush}" />
+                          </Border>
+                          <Border Classes="badge-soft">
+                            <TextBlock Text="{Binding ConnectedServerUrl}" Classes="mono" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          </Border>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+
+                    <!-- Background Auto-Sync -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.autoSyncTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.autoSyncDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" Classes="f-switch" VerticalAlignment="Center"
+                                      IsChecked="{Binding AutoSync, Mode=TwoWay}" />
+                      </Grid>
+                    </Border>
+
+                    <!-- Import / Export -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.dataPortTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[set.dataPortDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Button Classes="btn-secondary" Content="{Binding Loc[set.importBtn]}" Command="{Binding ImportDataCommand}" />
+                          <Button Classes="btn-secondary" Content="{Binding Loc[set.exportBtn]}" Command="{Binding ExportBackupCommand}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+
+                    <!-- Local Data Directory -->
+                    <Border Padding="16,13">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" Spacing="3" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Loc[set.dataDirTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <SelectableTextBlock Text="{Binding DataDirectoryDisplay}" Classes="mono" FontSize="12"
+                                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="btn-secondary" VerticalAlignment="Center"
+                                Content="{Binding Loc[set.openDirBtn]}"
+                                Command="{Binding OpenDataDirectoryCommand}" />
+                      </Grid>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Group 4: About (Minimalist Key Software Logo ONLY — NEVER Avatar or Mascot!) -->
+              <StackPanel x:Name="GroupAboutPanel" Spacing="14"
+                          IsVisible="{Binding ActiveGroup, Converter={StaticResource EnumEqualsConverter}, ConverterParameter={x:Static models:SettingsGroup.About}}">
+                <TextBlock Text="{Binding Loc[set.tabAbout]}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}" />
+
+                <Border Classes="f-card mio-glass-card">
+                  <StackPanel>
+                    <!-- Hero with Minimalist Software Key Logo -->
+                    <Border Padding="20">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <Border Grid.Column="0"
+                                Width="52" Height="52"
+                                Margin="0,0,16,0"
+                                CornerRadius="12"
+                                Background="{DynamicResource AccentSoftBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1">
+                          <PathIcon Data="{StaticResource IconKeyLogo}" Width="26" Height="26"
+                                    Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="KagiMio" FontSize="18" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <Border Classes="badge-accent">
+                              <TextBlock Text="{Binding AppVersionText}" Classes="mono" FontSize="11.5"
+                                         Foreground="{DynamicResource AccentTextBrush}" />
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding Loc[about.runtimeEnvLabel]}" FontSize="12"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <TextBlock Text="·" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <TextBlock Text="{Binding RuntimeEnvironmentText}" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+
+                    <!-- Practical Utility Actions -->
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+                      <WrapPanel Orientation="Horizontal">
+                        <Button Classes="btn-secondary" Margin="0,0,8,6"
+                                Content="{Binding Loc[about.checkUpdate]}"
+                                Command="{Binding CheckUpdateCommand}" />
+                        <Button Classes="btn-secondary" Margin="0,0,8,6"
+                                Content="{Binding Loc[about.openDataDir]}"
+                                Command="{Binding OpenDataDirectoryCommand}" />
+                        <Button Classes="btn-secondary" Margin="0,0,8,6"
+                                Content="{Binding Loc[about.viewLogs]}"
+                                Command="{Binding ViewLogsCommand}" />
+                        <Button Classes="btn-secondary" Margin="0,0,0,6"
+                                Content="{Binding Loc[about.openRepo]}"
+                                Command="{Binding OpenRepositoryCommand}" />
+                      </WrapPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- License & Privacy Card -->
+                <Border Classes="f-card mio-glass-card">
+                  <StackPanel>
+                    <Border Padding="16,13" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Margin="0,0,14,0" Spacing="2">
+                          <TextBlock Text="{Binding Loc[about.licenseTitle]}" FontSize="13.5" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Loc[about.licenseDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="btn-link" VerticalAlignment="Center"
+                                Content="{Binding Loc[about.licenseLink]}"
+                                Command="{Binding OpenLicenseOverlayCommand}" />
+                      </Grid>
+                    </Border>
+
+                    <Border Padding="16,13">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Loc[about.privacyTitle]}" FontSize="13.5" FontWeight="Medium" />
+                        <TextBlock Text="{Binding Loc[about.privacyDesc]}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Panel>
+          </Border>
+        </ScrollViewer>
+        </Border>
+      </Panel>
+    </Grid>
+
+    <!-- License & Third-Party Notices Modal Overlay -->
+    <Border Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsLicenseOverlayOpen}">
+      <Border Classes="mio-modal-card"
+              Width="480"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[about.licenseModalTitle]}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CloseLicenseOverlayCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="1" MaxHeight="310" Margin="20,4,20,16" VerticalScrollBarVisibility="Auto">
+            <TextBlock Text="{Binding LicenseNoticeText}"
+                       FontSize="12.5" LineHeight="20"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap" />
+          </ScrollViewer>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource CardSubtleBgBrush}"
+                  BorderBrush="{DynamicResource DividerBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="20,12"
+                  CornerRadius="0,0,10,10">
+            <Button Classes="btn-primary" HorizontalAlignment="Right"
+                    Content="{Binding Loc[common.done]}"
+                    Command="{Binding CloseLicenseOverlayCommand}" />
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

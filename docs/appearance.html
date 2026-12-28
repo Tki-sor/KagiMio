@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>KagiMio · 候选浮窗</title>
+<style>
+*{box-sizing:border-box}
+:root{--page:#f6f8fc;--paper:#fff;--ink:#1a2c45;--muted:#54677f;--edge:#dce3ef;--blue:#23589e;--on:#3971ba;--active:#e1edfc;--hover:#f0f5fa;--glass:#fbfdfff5;--ice:#ecf5ff;--lilac:#f3f0ff;--violet:#6752a5;--mint:#e0f7f4;--sea:#25747b;--shade:#1f3f701e;--scene:#d9ebff;--scene-b:#d4d6fc}
+html.night{color-scheme:dark;--page:#101521;--paper:#1b2333;--ink:#edf3ff;--muted:#b3c0d8;--edge:#3c4961;--blue:#a4caff;--on:#467bc7;--active:#2d486d;--hover:#27344b;--glass:#182539f5;--ice:#243d5e;--lilac:#342f52;--violet:#d0beff;--mint:#173e46;--sea:#93e3db;--shade:#060c2280;--scene:#182d49;--scene-b:#382f56}
+body{margin:0;color:var(--ink);background:var(--page);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:26px 0 32px}
+button{color:inherit;background:none;font:inherit;cursor:pointer;border:0;padding:0}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0}
+.bar,.brand,.controls,.controls button,.title,.field,.line,.account,.stamp,footer{display:flex;align-items:center}
+.bar,.title{justify-content:space-between;gap:12px}
+.bar{border-bottom:1px solid var(--edge);padding-bottom:18px;flex-wrap:wrap}
+.brand{gap:10px;font-size:21px;font-weight:650;letter-spacing:-.45px}
+.brand svg{width:32px;height:32px;color:#fff;background:linear-gradient(135deg,#4278c4,#7468c8);border-radius:10px;padding:6px}
+.controls{gap:18px;flex-wrap:wrap}
+.controls button{gap:7px;min-height:34px;font-size:13px}
+.switch{width:29px;height:17px;background:#738095;border-radius:30px;padding:3px}
+.switch::after{content:"";display:block;background:white;border-radius:50%;width:11px;height:11px;transition:transform .15s}
+[aria-checked=true] .switch{background:var(--on)}
+[aria-checked=true] .switch::after{transform:translateX(12px)}
+#lang{padding:0 11px;border:1px solid var(--edge);border-radius:9px;background:var(--paper)}
+#lang svg,footer svg{width:16px;height:16px}
+h1{font-size:clamp(26px,3vw,34px);margin:28px 0 4px;letter-spacing:-.5px}
+p{margin:0;color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:25px 0 16px}
+article{min-width:0}
+.title{padding:0 2px 13px}
+h2{display:flex;align-items:center;gap:10px;font-size:18px;line-height:1.3;margin:0}
+h2 span:first-child{font:700 14px/27px "Segoe UI",sans-serif;text-align:center;width:27px;border-radius:8px;background:var(--active);color:var(--blue)}
+.b h2 span:first-child{background:var(--lilac);color:var(--violet)}
+.title p{font-size:13px}
+.scene{position:relative;isolation:isolate;overflow:hidden;min-height:444px;border-radius:20px;border:1px solid var(--edge);padding:44px 20px 28px;background:linear-gradient(129deg,var(--page) 0%,var(--scene) 56%,var(--active))}
+.a .scene::before,.a .scene::after{content:"";position:absolute;inset:-60% -22% 5% 33%;transform:rotate(34deg);border-radius:44%;background:linear-gradient(114deg,#fff0 50%,#4b86da40 65%,#fff4 80%,#fff0);box-shadow:-5px 30px 70px #4977c325;z-index:-1}
+.a .scene::after{transform:rotate(52deg);inset:26% 24% -33% -12%;background:linear-gradient(105deg,#fff0,#6da2ea40,#fff4)}
+.b .scene{background:radial-gradient(ellipse at 65% 100%,var(--scene-b),transparent 70%),linear-gradient(148deg,var(--ice),var(--scene) 50%,var(--lilac))}
+.orbit{position:absolute;inset:0;width:100%;height:100%;stroke:var(--paper);stroke-width:1.15;opacity:.84;z-index:-1}
+.night .orbit{stroke:#adc2ef;opacity:.38}
+.example{width:min(100%,336px);margin:auto;position:relative}
+.b .example{width:min(100%,364px)}
+.field{gap:10px;padding:0 14px;border-radius:6px;background:var(--paper);border:1px solid var(--edge);height:42px;border-bottom:2px solid var(--on);box-shadow:0 2px 8px var(--shade);color:var(--blue)}
+.b .field{border-radius:14px;border:1px solid var(--on);box-shadow:0 0 0 3px var(--shade)}
+.field span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field span.filled{color:var(--ink)}
+.panel{border:1px solid var(--edge);background:var(--glass);padding:5px;margin-top:6px;border-radius:9px;box-shadow:0 10px 30px var(--shade),0 2px 6px var(--shade)}
+.line{height:35px;padding:0 10px;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+.line svg{width:16px;height:16px}
+.account{gap:10px;width:100%;padding:0 12px;height:43px;text-align:left;border-radius:5px}
+.account:hover{background:var(--hover)}
+.account[aria-pressed=true]{background:var(--active);color:var(--blue)}
+.account .info{display:flex;align-items:baseline;gap:12px;min-width:0;flex:1}
+.account b{font-weight:600}
+.a .account b{min-width:34px}
+.account small{font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}
+.mark{width:16px;color:var(--muted)}
+[aria-pressed=true] .mark{color:var(--blue);stroke-width:2.5}
+.b .panel{border-radius:23px;margin-top:11px;padding:11px;background:linear-gradient(116deg,var(--glass) 58%,var(--lilac));border-color:var(--paper);box-shadow:0 18px 44px var(--shade),inset 0 2px 4px var(--paper)}
+.b .line{height:46px;font-size:14px;color:var(--ink);padding:0 8px 8px;gap:10px}
+.b .line svg{color:var(--blue);width:22px;height:22px}
+.b .line svg.cat{width:40px;height:40px}
+.plain .cat,html:not(.plain) .fallback{display:none}
+.b .account{height:62px;border-radius:14px;padding:0 13px 0 9px;gap:12px;transition:background .16s,transform .16s}
+.b .account+.account{margin-top:4px}
+.b .account:hover{transform:translateY(-1px)}
+.b .info{flex-direction:column;gap:0;align-items:stretch}
+.stamp{width:39px;height:39px;border-radius:14px;color:var(--blue);background:var(--ice);justify-content:center;flex-shrink:0}
+.stamp svg{width:22px;height:22px}
+.b .account:nth-child(3) .stamp{background:var(--lilac);color:var(--violet)}
+.b .account:nth-child(4) .stamp{background:var(--mint);color:var(--sea)}
+footer{gap:8px;font-size:13px;color:var(--muted)}
+@media(max-width:930px){.title{display:block}.title p{margin:5px 0 0 37px}.scene{padding:34px 12px 26px;min-height:416px}}
+@media(max-width:770px){main{width:min(510px,94%);padding:15px 0}.choices{grid-template-columns:1fr;gap:26px}.scene{min-height:auto;padding:28px 14px 36px}.controls{gap:12px}.title{display:flex}.title p{margin:0}.bar{padding-bottom:12px}.account{gap:6px}.account .info{gap:5px}.a .account b{min-width:0}.account small{font-size:12px}}
+@media(max-width:375px){.title{display:block}.title p{margin:5px 0 0 37px}.b .account{gap:6px;padding:0 5px}.account{padding:0 6px}.controls{gap:9px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}.b .account:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true">
+ <symbol id="key" viewBox="0 0 24 24"><path d="M11 14a6.3 6.3 0 1 1 3-3l8 8-3 3-2-2-2 1-2-2 1-2z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+ <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="crescent" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z M18 3v5m-2.5-2.5h5"/></symbol>
+ <symbol id="spark" viewBox="0 0 24 24"><path d="m13 3 2.7 5.5 5.8 1-4.2 4.2 1.1 6-5.4-2.8-5.4 2.8 1.2-6L4.5 9.5l5.8-1ZM2 16l2-2m-2 7 2-2"/></symbol>
+ <symbol id="flake" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10m0-10L3.3 17M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-.4L7 6m10 12-1-3.6 4-.4M4 14l4 .4L7 18m10-12-1 3.6 4 .4"/></symbol>
+</svg>
+<main>
+ <header class="bar">
+  <div class="brand"><svg aria-hidden="true"><use href="#key"/></svg>KagiMio</div>
+  <div class="controls">
+   <button type="button" id="dark" role="switch" aria-checked="false"><span data-t="dark"></span><span class="switch"></span></button>
+   <button type="button" id="character" role="switch" aria-checked="true"><span data-t="character"></span><span class="switch"></span></button>
+   <button type="button" id="lang"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><span data-t="lang"></span></button>
+  </div>
+ </header>
+ <h1 data-t="title"></h1>
+ <p data-t="guide"></p>
+ <div class="choices">
+  <article class="a">
+   <div class="title"><h2><span>A</span><span data-t="a"></span></h2><p data-t="hintA"></p></div>
+   <div class="scene"><div class="example">
+    <div class="field"><svg aria-hidden="true"><use href="#person"/></svg><span></span></div>
+    <div class="panel"><div class="line"><svg aria-hidden="true"><use href="#key"/></svg><span data-t="fill"></span></div></div>
+   </div></div>
+  </article>
+  <article class="b">
+   <div class="title"><h2><span>B</span><span data-t="b"></span></h2><p data-t="hintB"></p></div>
+   <div class="scene">
+    <svg class="orbit" aria-hidden="true" viewBox="0 0 520 450" preserveAspectRatio="xMidYMid slice">
+     <ellipse cx="255" cy="220" rx="325" ry="144" transform="rotate(-31 255 220)"/><ellipse cx="242" cy="226" rx="323" ry="174" transform="rotate(27 242 226)"/>
+     <circle cx="461" cy="135" r="16"/><circle cx="461" cy="135" r="12" fill="var(--paper)"/><circle cx="63" cy="363" r="5" fill="var(--paper)"/>
+     <path fill="var(--paper)" d="M43 131q0 13 11 13-11 0-11 13 0-13-11-13 11 0 11-13M471 328q0 18 12 18-12 0-12 18 0-18-12-18 12 0 12-18M441 34q0 11 8 11-8 0-8 11 0-11-8-11 8 0 8-11"/>
+    </svg>
+    <div class="example">
+     <div class="field"><svg aria-hidden="true"><use href="#person"/></svg><span></span></div>
+     <div class="panel"><div class="line">
+      <svg class="cat" viewBox="0 0 44 44" aria-hidden="true">
+       <path d="M5 22 6 5l10 7a23 23 0 0 1 11 0L37 5l1 17c5 18-38 18-33 0Z" fill="var(--ice)"/>
+       <path d="m10 12 3 2-3 1zM33 12l-3 2 3 1z" stroke="var(--violet)"/>
+       <path d="M12 22l4 1m10 0 4-1m-12 5q2 2 3-1 2 3 4 1"/>
+       <g stroke="#be841b" stroke-width="2.2"><circle cx="32" cy="31" r="4.5" fill="#ffecaa"/><path d="m35 34 6 6m-3-3-2 2"/></g>
+      </svg>
+      <svg class="fallback" aria-hidden="true"><use href="#key"/></svg><span data-t="fill"></span>
+     </div></div>
+    </div>
+   </div>
+  </article>
+ </div>
+ <footer><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span data-t="notice"></span></footer>
+</main>
+<script>
+'use strict';
+const words = [
+ {title:'候选浮窗对照',guide:'点击任一模拟账号，两侧会同步显示选择结果。再次点击可取消选择。',a:'原生紧凑',b:'冰蓝卡片',hintA:'单行排列，减少遮挡',hintB:'双行信息，区分账号',fill:'选择模拟账号填充',dark:'深色',character:'角色',lang:'English',field:'账号或邮箱',notice:'仅供外观预览。所有账号均为虚构，选择不会写入其他应用或保存到本地。'},
+ {title:'Compare account pickers',guide:'Select a demo account to preview it on both sides. Select it again to clear.',a:'Compact',b:'Ice blue',hintA:'Single line, smaller footprint',hintB:'Two lines, distinct icons',fill:'Fill with a demo account',dark:'Dark',character:'Mascot',lang:'简体中文',field:'Username or email',notice:'Visual preview only. These fictional accounts stay on this page. Nothing is saved or filled into other apps.'}
+];
+const people = [['澪','Mio','mio@example.test','crescent'],['空','Sora','sora@example.test','spark'],['凛','Rin','rin@example.test','flake']];
+let locale=0, selected=-1;
+const page=document.documentElement, all=selector=>document.querySelectorAll(selector);
+const icon=(name,cls='')=>'<svg aria-hidden="true" class="'+cls+'"><use href="#'+name+'"/></svg>';
+all('.panel').forEach((panel,column)=>{
+ people.forEach((person,i)=>{
+  const button=document.createElement('button');
+  button.type='button'; button.className='account'; button.dataset.index=i;
+  button.innerHTML=(column?'<span class="stamp">'+icon(person[3])+'</span>':icon('person'))+
+    '<span class="info"><b></b><small>'+person[2]+'</small></span>'+icon('arrow','mark');
+  button.addEventListener('click',()=>{selected=selected===i?-1:i;render()});
+  panel.append(button);
+ });
+});
+function render(){
+ const t=words[locale];
+ page.lang=locale?'en':'zh-CN'; document.title='KagiMio · '+t.title;
+ all('[data-t]').forEach(el=>el.textContent=t[el.dataset.t]);
+ all('.account').forEach(button=>{
+  const i=Number(button.dataset.index), active=selected===i;
+  button.setAttribute('aria-pressed',String(active));
+  button.querySelector('b').textContent=people[i][locale];
+  button.querySelector('.mark use').setAttribute('href',active?'#check':'#arrow');
+ });
+ all('.field span').forEach(el=>{
+  el.textContent=selected<0?t.field:people[selected][2];
+  el.classList.toggle('filled',selected>=0);
+ });
+}
+document.getElementById('lang').onclick=()=>{locale=1-locale;render()};
+function wireSwitch(id,cls){
+ const button=document.getElementById(id);
+ button.onclick=()=>{
+  button.setAttribute('aria-checked',String(button.getAttribute('aria-checked')!=='true'));
+  page.classList.toggle(cls);
+ };
+}
+wireSwitch('dark','night');wireSwitch('character','plain');render();
+</script>
+</body>
+</html>

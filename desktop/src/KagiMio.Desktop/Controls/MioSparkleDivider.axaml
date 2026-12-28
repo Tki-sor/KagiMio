@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KagiMio.Desktop.Controls.MioSparkleDivider"
+             IsHitTestVisible="False">
+  <Grid ColumnDefinitions="*,Auto,*" VerticalAlignment="Center" IsHitTestVisible="False">
+    <!-- Left Champagne-Gold Fading Hairline -->
+    <Border Grid.Column="0" Height="1" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.72">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Offset="0" Color="#00C9973E" />
+          <GradientStop Offset="1" Color="#CCC9973E" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <!-- Centered Ornamental Diamond + 4-Pointed Starlight Sparkle -->
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+      <Border Width="4.5" Height="4.5"
+              Background="{DynamicResource MioGoldStrokeBrush}"
+              Opacity="0.65"
+              VerticalAlignment="Center"
+              RenderTransformOrigin="50%,50%">
+        <Border.RenderTransform>
+          <RotateTransform Angle="45" />
+        </Border.RenderTransform>
+      </Border>
+      <Path x:Name="CenterSparkle"
+            Data="{StaticResource IconSparkle}"
+            Fill="{DynamicResource MioStarSparkleBrush}"
+            Width="12" Height="12"
+            Stretch="Uniform"
+            VerticalAlignment="Center" />
+      <Border Width="4.5" Height="4.5"
+              Background="{DynamicResource MioGoldStrokeBrush}"
+              Opacity="0.65"
+              VerticalAlignment="Center"
+              RenderTransformOrigin="50%,50%">
+        <Border.RenderTransform>
+          <RotateTransform Angle="45" />
+        </Border.RenderTransform>
+      </Border>
+    </StackPanel>
+
+    <!-- Right Champagne-Gold Fading Hairline -->
+    <Border Grid.Column="2" Height="1" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.72">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Offset="0" Color="#CCC9973E" />
+          <GradientStop Offset="1" Color="#00C9973E" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+  </Grid>
+</UserControl>

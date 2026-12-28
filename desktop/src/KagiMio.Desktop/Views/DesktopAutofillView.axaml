@@ -1,0 +1,547 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KagiMio.Desktop.ViewModels"
+             xmlns:models="using:KagiMio.Desktop.Models"
+             x:Class="KagiMio.Desktop.Views.DesktopAutofillView"
+             x:DataType="vm:DesktopAutofillViewModel">
+  <Panel>
+    <!-- Left 280px Configured Apps + Right * Centered 720px Real Rules Management (Zero fake demo boxes!) -->
+    <Grid ColumnDefinitions="280,*">
+      <!-- Left Column (280px, Floating Glass HUD in Launcher Mode!) -->
+      <Panel Grid.Column="0">
+        <Border Classes="launcher-hud-shell"
+                Margin="8,6,4,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IsLauncherMode}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+        <Border Classes="mio-chrome-sidebar">
+          <Border.Styles>
+            <Style Selector="Window.launcher Border.mio-chrome-sidebar">
+              <Setter Property="Margin" Value="8,6,4,10" />
+            </Style>
+          </Border.Styles>
+          <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <!-- Standalone Bordered Card Wrapping Master Desktop Autofill ToggleSwitch -->
+          <Border Grid.Row="0" Padding="10,12,10,10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+            <Border Classes="mio-glass-card"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,10"
+                    BoxShadow="{DynamicResource CardElevationShadow}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0"
+                           Margin="0,0,10,0"
+                           Text="{Binding Loc[af.masterToggle]}"
+                           FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" Classes="f-switch"
+                              IsChecked="{Binding IsDesktopAutofillEnabled, Mode=TwoWay}" />
+              </Grid>
+            </Border>
+          </Border>
+
+          <!-- Section Label -->
+          <TextBlock Grid.Row="1"
+                     Text="{Binding Loc[af.appsListLabel]}"
+                     Margin="14,10,14,2"
+                     FontSize="11" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextTertiaryBrush}" />
+
+          <!-- Configured Apps List (STRICTLY ZERO inline toggles! Tile + Name + Strategy + Status Dot + 3px Left Accent Bar) -->
+          <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Apps}" Margin="8,6,8,8">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="3" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:DesktopAppRuleModel">
+                  <Button Classes="list-row-btn"
+                          Height="54"
+                          Click="OnAppRowClicked"
+                          Tag="{Binding}">
+                    <Classes.active>
+                      <MultiBinding Converter="{StaticResource EqualsMultiConverter}">
+                        <Binding />
+                        <Binding Path="$parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).SelectedApp" />
+                      </MultiBinding>
+                    </Classes.active>
+                    <Grid>
+                      <Border Classes="accent-pill" Margin="2,9,0,9">
+                        <Border.IsVisible>
+                          <MultiBinding Converter="{StaticResource EqualsMultiConverter}">
+                            <Binding />
+                            <Binding Path="$parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).SelectedApp" />
+                          </MultiBinding>
+                        </Border.IsVisible>
+                      </Border>
+
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,10,0" VerticalAlignment="Center">
+                        <!-- 32px App Tile -->
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0" Background="{DynamicResource TileBgBrush}">
+                          <TextBlock Text="{Binding IconGlyph}" FontSize="12.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TileTextBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Name + Localized Strategy Subtitle -->
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Text>
+                              <MultiBinding Converter="{StaticResource AutofillStrategyLabelMultiConverter}">
+                                <Binding Path="FillStrategy" />
+                                <Binding Path="$parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc.CurrentLanguage" />
+                              </MultiBinding>
+                            </TextBlock.Text>
+                          </TextBlock>
+                        </StackPanel>
+
+                        <!-- Status Dot (Green Active vs Muted Paused) -->
+                        <Panel Grid.Column="2" VerticalAlignment="Center">
+                          <Border Width="12" Height="12" CornerRadius="99" Background="{DynamicResource OkSoftBrush}"
+                                  IsVisible="{Binding IsEnabled}">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource OkDotBrush}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <Ellipse Width="7" Height="7" Fill="{DynamicResource TextTertiaryBrush}" Opacity="0.5"
+                                   IsVisible="{Binding IsEnabled, Converter={StaticResource BoolNotConverter}}" />
+                        </Panel>
+                      </Grid>
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- Footer: + Add Custom App -->
+          <Border Grid.Row="3" Padding="10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
+            <Button Classes="btn-secondary" HorizontalAlignment="Stretch" Height="36"
+                    Command="{Binding OpenAddCustomAppDialogCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPlus}" Width="13" Height="13" />
+                <TextBlock Text="{Binding Loc[af.addCustomApp]}" />
+              </StackPanel>
+            </Button>
+          </Border>
+          </Grid>
+        </Border>
+      </Panel>
+
+      <!-- Right Column: Centered MaxWidth 720 App Rules Detail -->
+      <Panel Grid.Column="1">
+        <Border Classes="launcher-hud-shell"
+                Margin="6,6,12,10"
+                ClipToBounds="True"
+                IsHitTestVisible="False"
+                IsVisible="{Binding IsLauncherMode}">
+          <Panel>
+            <Border Background="{DynamicResource LauncherHudTintBrush}"
+                    Opacity="{Binding LauncherPanelOpacity}" />
+            <Border Classes="launcher-specular-edge" />
+          </Panel>
+        </Border>
+        <Border Classes="mio-chrome-content launcher-scroll-clip">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding SelectedApp, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border MaxWidth="720" Padding="30,24,30,36" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="14">
+              <!-- App Header Card with the ONLY Per-App Enable ToggleSwitch -->
+              <Border Classes="f-card mio-glass-card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Grid.Column="0" Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0" Background="{DynamicResource TileBgBrush}">
+                    <TextBlock Text="{Binding SelectedApp.IconGlyph}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TileTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+
+                  <StackPanel Grid.Column="1" Margin="0,0,14,0" VerticalAlignment="Center" Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding SelectedApp.Name}" FontSize="17" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <Border Classes="badge-soft"
+                              IsVisible="{Binding SelectedApp.IsEnabled, Converter={StaticResource BoolNotConverter}}">
+                        <TextBlock Text="{Binding Loc[af.disabledBadge]}" FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding SelectedApp.RuleSummary}" Classes="mono" FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Loc[af.enabled]}" FontSize="12.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <ToggleSwitch Classes="f-switch" IsChecked="{Binding SelectedApp.IsEnabled, Mode=TwoWay}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <!-- Fill Strategy Card -->
+              <Border Classes="f-card mio-glass-card" Padding="16,13">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Loc[af.strategy]}" FontSize="13.5" FontWeight="Medium"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Loc[af.strategyDesc]}" FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <ComboBox Grid.Column="1" Classes="f-combo" Width="178" VerticalAlignment="Center"
+                            SelectedIndex="{Binding SelectedApp.FillStrategy, Mode=TwoWay, Converter={StaticResource AutofillStrategyIndexConverter}}">
+                    <ComboBoxItem Content="{Binding Loc[af.stratSmart]}" />
+                    <ComboBoxItem Content="{Binding Loc[af.stratCopy]}" />
+                    <ComboBoxItem Content="{Binding Loc[af.stratManual]}" />
+                  </ComboBox>
+                </Grid>
+              </Border>
+
+              <!-- Linked Credentials Card -->
+              <Border Classes="f-card mio-glass-card">
+                <StackPanel>
+                  <Border Classes="card-head-bar mio-card-head">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Loc[af.linkedCreds]}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding Loc[af.linkedCredsDesc]}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextTertiaryBrush}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="btn-link" VerticalAlignment="Center"
+                              Command="{Binding OpenLinkAccountDialogCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                          <TextBlock Text="{Binding Loc[af.linkAccountBtn]}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+
+                  <TextBlock Text="{Binding Loc[af.noLinkedCreds]}"
+                             Padding="16,14"
+                             FontSize="12.5"
+                             Foreground="{DynamicResource TextTertiaryBrush}"
+                             TextWrapping="Wrap"
+                             IsVisible="{Binding HasLinkedVaultItems, Converter={StaticResource BoolNotConverter}}" />
+
+                  <ItemsControl ItemsSource="{Binding LinkedVaultItems}" IsVisible="{Binding HasLinkedVaultItems}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:VaultItemModel">
+                        <Border Padding="16,11" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0" Spacing="2">
+                              <TextBlock FontSize="13.5" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}">
+                                <TextBlock.Text>
+                                  <MultiBinding Converter="{StaticResource LocalizedItemNameMultiConverter}">
+                                    <Binding />
+                                    <Binding Path="$parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc.CurrentLanguage" />
+                                  </MultiBinding>
+                                </TextBlock.Text>
+                              </TextBlock>
+                              <TextBlock Text="{Binding Username}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                              <Button Classes="btn-link"
+                                      Command="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).NavigateToVaultItemCommand}"
+                                      CommandParameter="{Binding Id}">
+                                <StackPanel Orientation="Horizontal" Spacing="3">
+                                  <TextBlock Text="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.goToItem]}" />
+                                  <PathIcon Data="{StaticResource IconChevRight}" Width="11" Height="11" />
+                                </StackPanel>
+                              </Button>
+                              <Button Classes="icon-btn"
+                                      Command="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).UnlinkAccountCommand}"
+                                      CommandParameter="{Binding Id}"
+                                      ToolTip.Tip="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.unlinkAccountTip]}">
+                                <PathIcon Data="{StaticResource IconWinClose}" Width="10" Height="10" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+
+              <!-- Default-Collapsed Fluent Expander: Advanced Matching Rules -->
+              <Expander Classes="f-expander"
+                        IsExpanded="{Binding IsAdvancedRulesExpanded, Mode=TwoWay}">
+                <Expander.Header>
+                  <StackPanel Spacing="2" Margin="2,6">
+                    <TextBlock Text="{Binding Loc[af.advancedTitle]}" FontSize="13.5" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Loc[af.advancedSub]}" FontSize="12"
+                               Foreground="{DynamicResource TextTertiaryBrush}" />
+                  </StackPanel>
+                </Expander.Header>
+
+                <StackPanel>
+                  <!-- Dynamic Match Conditions Header + Add (+) Button -->
+                  <Border Padding="16,10" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Loc[af.matchConditionsHeader]}"
+                                 FontSize="12" FontWeight="Medium"
+                                 Foreground="{DynamicResource TextSecondaryBrush}"
+                                 VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Classes="btn-link" VerticalAlignment="Center"
+                              Command="{Binding AddMatchRuleCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                          <TextBlock Text="{Binding Loc[af.addConditionBtn]}" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
+
+                  <!-- Empty Rules Hint -->
+                  <TextBlock Text="{Binding Loc[af.noConditionsHint]}"
+                             Padding="16,12"
+                             FontSize="12"
+                             Foreground="{DynamicResource TextTertiaryBrush}"
+                             TextWrapping="Wrap"
+                             IsVisible="{Binding HasMatchRules, Converter={StaticResource BoolNotConverter}}" />
+
+                  <!-- Dynamic Multi-Rule Rows (+ / x) -->
+                  <ItemsControl ItemsSource="{Binding SelectedApp.MatchRules}"
+                                IsVisible="{Binding HasMatchRules}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:AppMatchRuleItem">
+                        <Border Padding="16,9" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+                          <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="108,*,124,Auto">
+                              <ComboBox Grid.Column="0" Classes="f-combo" Margin="0,0,6,0" FontSize="12"
+                                        SelectedIndex="{Binding Target, Mode=TwoWay, Converter={StaticResource AppRuleTargetIndexConverter}}">
+                                <ComboBoxItem Content="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.targetProcess]}" />
+                                <ComboBoxItem Content="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.targetWindowTitle]}" />
+                              </ComboBox>
+
+                              <TextBox Grid.Column="1"
+                                       Margin="0,0,6,0"
+                                       Classes="f-input mono"
+                                       Classes.invalid="{Binding IsRegexValid, Converter={StaticResource BoolNotConverter}}"
+                                       FontSize="12.5"
+                                       Text="{Binding Pattern, Mode=TwoWay}"
+                                       Watermark="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.conditionPatternPh]}" />
+
+                              <ComboBox Grid.Column="2" Classes="f-combo" Margin="0,0,6,0" FontSize="12"
+                                        SelectedIndex="{Binding MatchMode, Mode=TwoWay, Converter={StaticResource AppRuleMatchModeIndexConverter}}">
+                                <ComboBoxItem Content="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.modeExact]}" />
+                                <ComboBoxItem Content="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.modeContains]}" />
+                                <ComboBoxItem Content="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.modeRegex]}" />
+                              </ComboBox>
+
+                              <Button Grid.Column="3" Classes="icon-btn"
+                                      VerticalAlignment="Center"
+                                      Command="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).RemoveMatchRuleCommand}"
+                                      CommandParameter="{Binding}"
+                                      ToolTip.Tip="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).Loc[af.removeConditionTip]}">
+                                <PathIcon Data="{StaticResource IconWinClose}" Width="10" Height="10" />
+                              </Button>
+                            </Grid>
+
+                            <TextBlock FontSize="11.5"
+                                       Text="{Binding RegexFeedback}"
+                                       Foreground="{DynamicResource OkBrush}"
+                                       IsVisible="{Binding RegexFeedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       IsEnabled="{Binding IsRegexValid}">
+                              <TextBlock.Styles>
+                                <Style Selector="TextBlock:disabled">
+                                  <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                  <Setter Property="Opacity" Value="1" />
+                                </Style>
+                              </TextBlock.Styles>
+                            </TextBlock>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <!-- Single-Line Live Rule Tester -->
+                  <Border Padding="16,10,16,12" Background="{DynamicResource CardSubtleBgBrush}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <TextBlock Grid.Column="0" Text="{Binding Loc[af.ruleTestLabel]}" FontSize="12" FontWeight="SemiBold" Margin="0,0,10,0"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Classes="f-input" FontSize="12.5" Margin="0,0,10,0"
+                               Text="{Binding RuleTestInput, Mode=TwoWay}"
+                               Watermark="{Binding Loc[af.ruleTestPh]}" />
+                      <Panel Grid.Column="2" VerticalAlignment="Center">
+                        <Border Classes="badge-soft"
+                                IsVisible="{Binding RuleTestMatched, Converter={StaticResource NullableBoolEqualsConverter}, ConverterParameter=null}">
+                          <TextBlock Text="{Binding RuleTestStatusText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Border>
+                        <Border Classes="badge-ok"
+                                IsVisible="{Binding RuleTestMatched, Converter={StaticResource NullableBoolEqualsConverter}, ConverterParameter=true}">
+                          <TextBlock Text="{Binding RuleTestStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource OkBrush}" />
+                        </Border>
+                        <Border Classes="badge-danger"
+                                IsVisible="{Binding RuleTestMatched, Converter={StaticResource NullableBoolEqualsConverter}, ConverterParameter=false}">
+                          <TextBlock Text="{Binding RuleTestStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}" />
+                        </Border>
+                      </Panel>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+        </Border>
+      </Panel>
+    </Grid>
+
+    <!-- Modal: Add Custom Desktop App -->
+    <Border Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsAddCustomAppDialogOpen}">
+      <Border Classes="mio-modal-card"
+              Width="440"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[af.modalTitle]}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CloseAddCustomAppDialogCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="1" Margin="20,4,20,18" Spacing="11">
+            <Border Background="{DynamicResource DangerSoftBrush}"
+                    BorderBrush="{DynamicResource DangerBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10,7"
+                    IsVisible="{Binding NewAppErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding NewAppErrorMessage}" FontSize="12" Foreground="{DynamicResource DangerBrush}" />
+            </Border>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Loc[af.appName]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBox Classes="f-input" Text="{Binding NewAppName, Mode=TwoWay}" Watermark="{Binding Loc[af.appNamePh]}" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Loc[af.processName]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox Grid.Column="0" Classes="f-input mono" FontSize="12.5" Margin="0,0,8,0"
+                         Text="{Binding NewAppProcessName, Mode=TwoWay}" Watermark="{Binding Loc[af.processNamePh]}" />
+                <ComboBox Grid.Column="1" Classes="f-combo" Width="124"
+                          SelectedIndex="{Binding NewAppProcessMatchMode, Mode=TwoWay, Converter={StaticResource AppRuleMatchModeIndexConverter}}">
+                  <ComboBoxItem Content="{Binding Loc[af.modeExact]}" />
+                  <ComboBoxItem Content="{Binding Loc[af.modeContains]}" />
+                  <ComboBoxItem Content="{Binding Loc[af.modeRegex]}" />
+                </ComboBox>
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Loc[af.strategy]}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <ComboBox Classes="f-combo" HorizontalAlignment="Stretch"
+                        SelectedIndex="{Binding NewAppStrategy, Mode=TwoWay, Converter={StaticResource AutofillStrategyIndexConverter}}">
+                <ComboBoxItem Content="{Binding Loc[af.stratSmart]}" />
+                <ComboBoxItem Content="{Binding Loc[af.stratCopy]}" />
+                <ComboBoxItem Content="{Binding Loc[af.stratManual]}" />
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource CardSubtleBgBrush}"
+                  BorderBrush="{DynamicResource DividerBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="20,12"
+                  CornerRadius="0,0,10,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+              <Button Classes="btn-secondary" Content="{Binding Loc[common.cancel]}" Command="{Binding CloseAddCustomAppDialogCommand}" />
+              <Button Classes="btn-primary" Content="{Binding Loc[common.add]}" Command="{Binding ConfirmAddCustomAppCommand}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <!-- Modal: Multi-Select Link Vault Credentials -->
+    <Border Background="{DynamicResource BackdropBrush}"
+            IsVisible="{Binding IsLinkAccountDialogOpen}">
+      <Border Classes="mio-modal-card"
+              Width="420"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Grid.Row="0" Padding="20,16,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[af.linkModalTitle]}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="icon-btn" Command="{Binding CloseLinkAccountDialogCommand}">
+                <PathIcon Data="{StaticResource IconWinClose}" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="1" Margin="20,4,20,16" Spacing="10">
+            <TextBlock Text="{Binding Loc[af.linkModalDesc]}" FontSize="12.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding LinkableVaultItems}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="5" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:VaultItemSelectionItem">
+                    <Border Background="{DynamicResource CardSubtleBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="10,7">
+                      <CheckBox IsChecked="{Binding IsLinked, Mode=TwoWay}"
+                                Command="{Binding $parent[UserControl].((vm:DesktopAutofillViewModel)DataContext).ToggleAccountLinkCommand}"
+                                CommandParameter="{Binding}"
+                                HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="1">
+                          <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium" />
+                          <TextBlock Text="{Binding Username}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                      </CheckBox>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+
+          <Border Grid.Row="2"
+                  Background="{DynamicResource CardSubtleBgBrush}"
+                  BorderBrush="{DynamicResource DividerBrush}"
+                  BorderThickness="0,1,0,0"
+                  Padding="20,12"
+                  CornerRadius="0,0,10,10">
+            <Button Classes="btn-primary" HorizontalAlignment="Right"
+                    Content="{Binding Loc[common.done]}"
+                    Command="{Binding CloseLinkAccountDialogCommand}" />
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>
